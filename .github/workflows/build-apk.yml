@@ -1,3 +1,4 @@
+
 name: Build Belajar Menulis Ceria APK
 
 on:
@@ -6,9 +7,16 @@ on:
       - main
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
+
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
 
     steps:
       - name: Checkout repository
@@ -25,29 +33,81 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Accept Android SDK licenses
+      - name: Find Android SDK Manager
+        shell: bash
         run: |
-          yes | sdkmanager --licenses || true
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager 2>/dev/null | head -n 1)
 
-      - name: Install Android SDK packages
-        run: |
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          if [ -z "$SDKMANAGER" ]; then
+            echo "ERROR: sdkmanager tidak ditemukan."
+            find "$ANDROID_HOME" -type f -name sdkmanager 2>/dev/null || true
+            exit 1
+          fi
 
-      - name: Extract Android source
+          echo "SDKMANAGER=$SDKMANAGER" >> "$GITHUB_ENV"
+          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+
+      - name: Accept Android SDK Licenses
+        shell: bash
         run: |
-          unzip -o BelajarMenulisCeria_Android_Source.zip -d .
+          yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses || true
+
+      - name: Install Android SDK Packages
+        shell: bash
+        run: |
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
+
+      - name: Extract Android Source
+        shell: bash
+        run: |
+          if [ ! -f "BelajarMenulisCeria_Android_Source.zip" ]; then
+            echo "ERROR: File source ZIP tidak ditemukan di repository."
+            exit 1
+          fi
+
+          unzip -o "BelajarMenulisCeria_Android_Source.zip" -d .
+
+      - name: Find Android Project
+        shell: bash
+        run: |
+          PROJECT_FILE=$(find . -type f -name "settings.gradle.kts" -not -path "*/.gradle/*" | head -n 1)
+
+          if [ -z "$PROJECT_FILE" ]; then
+            PROJECT_FILE=$(find . -type f -name "settings.gradle" -not -path "*/.gradle/*" | head -n 1)
+          fi
+
+          if [ -z "$PROJECT_FILE" ]; then
+            echo "ERROR: File settings.gradle tidak ditemukan."
+            exit 1
+          fi
+
+          PROJECT_DIR=$(dirname "$PROJECT_FILE")
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          echo "Project ditemukan di: $PROJECT_DIR"
 
       - name: Build APK
-        working-directory: BelajarMenulisCeria_Android
-        run: gradle assembleDebug
+        shell: bash
+        run: |
+          gradle --no-daemon -p "$PROJECT_DIR" assembleDebug
 
       - name: Rename APK
+        shell: bash
         run: |
-          cp BelajarMenulisCeria_Android/app/build/outputs/apk/debug/app-debug.apk BMC.apk
+          APK_PATH="$PROJECT_DIR/app/build/outputs/apk/debug/app-debug.apk"
+
+          if [ ! -f "$APK_PATH" ]; then
+            echo "ERROR: APK tidak ditemukan."
+            exit 1
+          fi
+
+          cp "$APK_PATH" BMC.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: BMC-APK
           path: BMC.apk
-          
+          if-no-files-found: error
