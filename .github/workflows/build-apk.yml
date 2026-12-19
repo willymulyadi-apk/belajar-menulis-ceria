@@ -91,10 +91,12 @@ jobs:
         shell: bash
         run: |
           cat > "$RUNNER_TEMP/force-java17.gradle" <<'EOF'
-          allprojects {
-              tasks.withType(org.gradle.api.tasks.compile.JavaCompile).configureEach {
-                  sourceCompatibility = '17'
-                  targetCompatibility = '17'
+          gradle.projectsEvaluated {
+              allprojects {
+                  tasks.withType(org.gradle.api.tasks.compile.JavaCompile).configureEach {
+                      sourceCompatibility = '17'
+                      targetCompatibility = '17'
+                  }
               }
           }
           EOF
@@ -124,4 +126,4 @@ jobs:
           name: BMC-APK
           path: BMC.apk
           if-no-files-found: error
-
+          
