@@ -40,7 +40,6 @@ jobs:
 
           if [ -z "$SDKMANAGER" ]; then
             echo "ERROR: sdkmanager tidak ditemukan."
-            find "$ANDROID_HOME" -type f -name sdkmanager 2>/dev/null || true
             exit 1
           fi
 
@@ -64,7 +63,7 @@ jobs:
         shell: bash
         run: |
           if [ ! -f "BelajarMenulisCeria_Android_Source.zip" ]; then
-            echo "ERROR: File source ZIP tidak ditemukan di repository."
+            echo "ERROR: Source ZIP tidak ditemukan."
             exit 1
           fi
 
@@ -80,13 +79,34 @@ jobs:
           fi
 
           if [ -z "$PROJECT_FILE" ]; then
-            echo "ERROR: File settings.gradle tidak ditemukan."
+            echo "ERROR: settings.gradle tidak ditemukan."
             exit 1
           fi
 
           PROJECT_DIR=$(dirname "$PROJECT_FILE")
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
-          echo "Project ditemukan di: $PROJECT_DIR"
+          echo "Project ditemukan: $PROJECT_DIR"
+
+      - name: Fix Java and Kotlin JVM Targets
+        shell: bash
+        run: |
+          BUILD_FILE="$PROJECT_DIR/app/build.gradle.kts"
+
+          if [ ! -f "$BUILD_FILE" ]; then
+            BUILD_FILE="$PROJECT_DIR/app/build.gradle"
+          fi
+
+          if [ ! -f "$BUILD_FILE" ]; then
+            echo "ERROR: File app/build.gradle tidak ditemukan."
+            exit 1
+          fi
+
+          sed -i 's/JavaVersion.VERSION_1_8/JavaVersion.VERSION_17/g' "$BUILD_FILE"
+          sed -i 's/jvmTarget = "1.8"/jvmTarget = "17"/g' "$BUILD_FILE"
+          sed -i "s/jvmTarget = '1.8'/jvmTarget = '17'/g" "$BUILD_FILE"
+          sed -i 's/JvmTarget.JVM_1_8/JvmTarget.JVM_17/g' "$BUILD_FILE"
+
+          echo "Pengaturan target Java dan Kotlin diperbarui."
 
       - name: Build APK
         shell: bash
@@ -111,3 +131,4 @@ jobs:
           name: BMC-APK
           path: BMC.apk
           if-no-files-found: error
+          
