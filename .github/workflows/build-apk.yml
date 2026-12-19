@@ -1,4 +1,3 @@
-
 name: BMC APK Builder
 
 on:
@@ -29,6 +28,8 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
 
       - name: Extract source code
         run: unzip -o BelajarMenulisCeria_Android_Source.zip
@@ -43,4 +44,3 @@ jobs:
           name: BMC-APK
           path: BelajarMenulisCeria_Android/app/build/outputs/apk/debug/BMC.apk
           if-no-files-found: error
-          
