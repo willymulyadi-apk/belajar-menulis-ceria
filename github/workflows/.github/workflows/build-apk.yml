@@ -1,4 +1,4 @@
-name: Build BMC APK
+name: BMC APK Builder
 
 on:
   workflow_dispatch:
