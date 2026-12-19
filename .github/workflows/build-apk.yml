@@ -1,11 +1,10 @@
-name: BMC APK Builder
+name: Build Belajar Menulis Ceria APK
 
 on:
-  workflow_dispatch:
   push:
-    paths:
-      - 'BelajarMenulisCeria_Android_Source.zip'
-      - '.github/workflows/build-apk.yml'
+    branches:
+      - main
+  workflow_dispatch:
 
 jobs:
   build:
@@ -28,19 +27,26 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
-        with:
-          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
 
-      - name: Extract source code
-        run: unzip -o BelajarMenulisCeria_Android_Source.zip
+      - name: Install Android SDK
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Extract Android source
+        run: |
+          unzip -o BelajarMenulisCeria_Android_Source.zip -d .
 
       - name: Build APK
         working-directory: BelajarMenulisCeria_Android
-        run: gradle --no-daemon assembleDebug
+        run: gradle assembleDebug
 
-      - name: Upload BMC APK
+      - name: Rename APK
+        run: |
+          cp BelajarMenulisCeria_Android/app/build/outputs/apk/debug/app-debug.apk BMC.apk
+
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: BMC-APK
-          path: BelajarMenulisCeria_Android/app/build/outputs/apk/debug/BMC.apk
-          if-no-files-found: error
+          path: BMC.apk
+          
