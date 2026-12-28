@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -155,17 +155,15 @@ jobs:
           }
           window.addEventListener('DOMContentLoaded',()=>{try{const saved=localStorage.getItem('belajarCeriaHomeImage');if(saved){const img=document.getElementById('homeMascot');if(img)img.src=saved;}}catch(e){}});
           """
-          # Replace old letter/number checker.
+          # Remove the original word checker before inserting the new shared scoring functions.
+          old_word = re.search(r"function checkWordWriting\(\)\{.*?\n\}", html, re.S)
+          if old_word:
+              html = html[:old_word.start()] + html[old_word.end():]
           start = html.find("function checkWriting(){")
           end = html.find("function openWordEmptyModal()", start)
           if start < 0 or end < 0:
               raise SystemExit("Fungsi penilaian lama tidak ditemukan; hentikan build.")
           html = html[:start] + scoring + "\n" + html[end:]
-          # Replace old word checker if it appears after modal helpers.
-          old_word = re.search(r"function checkWordWriting\(\)\{.*?\n\}", html, re.S)
-          if old_word:
-              # New scoring block already defines checkWordWriting; remove duplicate old definition.
-              html = html[:old_word.start()] + html[old_word.end():]
           html_path.write_text(html, encoding="utf-8")
 
           # Android WebView file chooser for the image input.
