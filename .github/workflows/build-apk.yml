@@ -230,7 +230,7 @@ jobs:
           .home-image-edit{position:absolute;right:5px;bottom:5px;width:38px;height:38px;border:2px solid #fff;border-radius:50%;background:#fff0f5;color:#8c3657;box-shadow:0 3px 8px #28405d55;font-size:22px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;padding:0}
           .music-image-btn{width:62px;height:62px;padding:5px;display:flex;align-items:center;justify-content:center}
           .music-image-btn img{display:block;width:100%;height:100%;object-fit:contain}
-          .developer-credit{position:static;transform:none;margin:8px auto 18px;text-align:center;white-space:nowrap}
+          .developer-credit{position:relative;top:-52px;transform:none;margin:8px auto -34px;text-align:center;white-space:nowrap;z-index:5}
           body,button,input,#welcome,#welcome * ,#menu,#menu *{font-family:"Comic Sans MS","Comic Neue","Chalkboard SE","Trebuchet MS",Arial,sans-serif!important}
           #homeTitle{font-family:"Comic Sans MS","Comic Neue","Chalkboard SE","Trebuchet MS",Arial,sans-serif!important;font-weight:700;letter-spacing:.2px}
           .exit-image-btn{width:78px;height:56px;min-width:0;min-height:0;padding:0!important;background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;display:flex;align-items:center;justify-content:center}
