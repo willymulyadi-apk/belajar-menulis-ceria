@@ -402,5 +402,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: BelajarMenulisCeria-1.9.6
-          path: BMC-1.9.3.apk
+          path: BMC-1.9.6.apk
           if-no-files-found: error
