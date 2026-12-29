@@ -308,9 +308,9 @@ jobs:
           for old,new in replacements:
               if menu.count(old)!=1: raise SystemExit('Tombol menu tidak cocok: '+old[:70])
               menu=menu.replace(old,new,1)
-          grid_close='  </div>\\n</section>'
+          grid_close='  </div>\n</section>'
           if menu.count(grid_close)!=1: raise SystemExit('Penutup grid menu tidak ditemukan tepat satu kali')
-          menu=menu.replace(grid_close,'  </div>\\n  <p class="menu-tip"><strong>Tips:</strong> Gunakan stylus (pena sentuh) untuk menulis di layar HP agar lebih nyaman dan rapi.</p>\\n</section>',1)
+          menu=menu.replace(grid_close,'  </div>\n  <p class="menu-tip"><strong>Tips:</strong> Gunakan stylus (pena sentuh) untuk menulis di layar HP agar lebih nyaman dan rapi.</p>\n</section>',1)
           s=s[:menu_start]+menu+s[menu_end:]
           css_menu="""<style>
           body{background:#dff4f7 url('background.jpg') center center/cover fixed no-repeat}
