@@ -89,7 +89,6 @@ jobs:
             ('<div class="top"><strong>🌈 Belajar Ceria</strong>', '<div class="top"><strong>🌈 Belajar Menulis Ceria</strong>'),
             ('<img class="mascot" src="children-writing.png" alt="Anak laki-laki dan perempuan sedang belajar menulis"><h1>Belajar Menulis Ceria</h1><p class="sub">Ayo belajar sambil bermain!</p>',
              '<img class="mascot" src="children-writing.png" alt="Anak laki-laki dan perempuan sedang belajar menulis"><h1 id="homeTitle" contenteditable="true" role="textbox" aria-label="Edit judul aplikasi" spellcheck="false">Belajar Menulis Ceria</h1>'),
-            ('  <button class="main-btn green" onclick="showScreen(\\'donate\\')">💝 DONATE</button>\n',''),
             ('  <p class="note">Belajar jadi lebih seru setiap hari ✨</p><p class="developer-credit">By ArkaNa</p>',
              '  <p class="developer-credit">By ArkaNa</p>'),
             ("function startMusicFromTap(){if(musicOn)startMusic();}\nfunction startMusic(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audioCtx=audioCtx||new AC();if(audioCtx.state==='suspended')audioCtx.resume();if(musicTimer)return;musicTimer=setInterval(()=>{if(!musicOn||!audioCtx)return;const now=audioCtx.currentTime,step=noteStep++%happyMelody.length,hz=happyMelody[step];",
