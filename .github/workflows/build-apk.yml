@@ -372,7 +372,7 @@ jobs:
           if menu.count(old_top)!=1: raise SystemExit('Header Menu Belajar lama tidak ditemukan tepat satu kali')
           menu=menu.replace(old_top,new_top,1)
           if menu.count('<h1>Pilih Kegiatan</h1>')!=1: raise SystemExit('Judul Pilih Kegiatan tidak ditemukan')
-          menu=menu.replace('<h1>Pilih Kegiatan</h1>','<h1>Menu Belajar</h1>',1)
+          menu=menu.replace('<h1>Pilih Kegiatan</h1>','<div class="menu-heading"><img src="menu_belajar.png" alt="Menu Belajar"></div>',1)
           replacements=[
             ('<button class="tile blue" onclick="openLesson(\'uppercase\')"><span>🔠</span>Huruf Besar</button>','<button class="tile blue" onclick="openLesson(\'uppercase\')"><img src="huruf_besar.png" alt=""><span>Huruf Besar</span></button>'),
             ('<button class="tile pink" onclick="openLesson(\'lowercase\')"><span>🔡</span>Huruf Kecil</button>','<button class="tile pink" onclick="openLesson(\'lowercase\')"><img src="huruf_kecil.png" alt=""><span>Huruf Kecil</span></button>'),
@@ -404,10 +404,12 @@ jobs:
           .menu-top .home-icon{display:flex;align-items:center;gap:7px;padding:7px 13px}
           .menu-top .home-icon img{width:34px;height:34px;object-fit:contain}
           #menu>h1{margin:20px 0 10px}
-          #menu .menu-grid{margin:clamp(34px,7vh,62px) auto 0;gap:2px 8px;max-width:480px}
-          #menu .tile{min-height:clamp(150px,24vh,195px);padding:5px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;text-shadow:none!important}
-          #menu .tile img{width:clamp(165px,40vw,215px)!important;height:clamp(165px,40vw,215px)!important;object-fit:contain;display:block}
-          #menu .tile span{font-size:clamp(20px,5vw,27px)!important;font-weight:600!important;line-height:1.1;margin:0}
+          #menu .menu-heading{width:100%;display:flex;justify-content:center;align-items:center;margin:clamp(28px,5vh,48px) auto 0}
+          #menu .menu-heading img{display:block;width:clamp(190px,48vw,260px);height:auto;max-height:88px;object-fit:contain}
+          #menu .menu-grid{margin:clamp(12px,2.5vh,24px) auto 0;gap:0 4px;max-width:480px}
+          #menu .tile{min-height:clamp(158px,25vh,205px);padding:3px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;text-shadow:none!important}
+          #menu .tile img{width:clamp(178px,43vw,232px)!important;height:clamp(178px,43vw,232px)!important;object-fit:contain;display:block}
+          #menu .tile span{font-size:clamp(21px,5.2vw,29px)!important;font-weight:600!important;line-height:1.08;margin:0}
           #menu>h1,#menu h1{text-shadow:none!important;filter:none!important;box-shadow:none!important}
           .screen:not(#welcome):not(#menu) h1,.screen:not(#welcome):not(#menu) h2{display:none!important}
           #menu .menu-top .home-icon{background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding:4px 8px}
@@ -416,7 +418,7 @@ jobs:
           .screen:not(#welcome):not(#menu) .top> :last-child{display:none!important}
           .screen:not(#welcome):not(#menu) h1,.screen:not(#welcome):not(#menu) h2{display:none!important}
           .lesson-stylus-tip{width:min(92%,480px);margin:10px auto 16px;padding:9px 13px;border-radius:14px;background:rgba(255,255,255,.82);font-size:clamp(12px,3.2vw,15px);line-height:1.4;color:#28405d;text-align:center}
-          @media(max-height:700px){#menu .menu-grid{margin-top:22px;gap:0 6px}#menu .tile{min-height:clamp(140px,21vh,170px)}#menu .tile img{width:clamp(145px,35vw,185px)!important;height:clamp(145px,35vw,185px)!important}#menu .tile span{font-size:clamp(19px,4.6vw,24px)!important}}
+          @media(max-height:700px){#menu .menu-heading{margin-top:24px}#menu .menu-heading img{max-height:76px}#menu .menu-grid{margin-top:8px;gap:0 2px}#menu .tile{min-height:clamp(142px,22vh,178px)}#menu .tile img{width:clamp(155px,37vw,195px)!important;height:clamp(155px,37vw,195px)!important}#menu .tile span{font-size:clamp(20px,4.8vw,26px)!important}}
           </style>"""
           if '</head>' not in s: raise SystemExit('Head penutup tidak ditemukan saat memasang CSS menu')
           s=s.replace('</head>',css_menu+'</head>',1)
