@@ -329,7 +329,7 @@ jobs:
             }
             // Clear every visible check-result message after the Hapus handler resets the writing area.
             function clearCheckFeedback(){
-              const phrases=['Bagus sudah mencoba','Ayo ikuti titik-titiknya lagi','Tulis huruf atau angka, lalu tekan PERIKSA'];
+              const phrases=['Bagus sudah mencoba','Ayo ikuti titik-titiknya lagi','Tulis huruf atau angka, lalu tekan PERIKSA','Hebat! Kamu sudah mengikuti bentuk huruf atau angka','Kamu sudah mengikuti bentuk huruf atau angka'];
               document.querySelectorAll('body *').forEach(function(node){
                 if(!node.textContent || !phrases.some(function(p){return node.textContent.includes(p);})) return;
                 const hasMatchingChild=Array.from(node.children).some(function(child){
