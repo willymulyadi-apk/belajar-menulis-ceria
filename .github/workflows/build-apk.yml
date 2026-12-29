@@ -331,17 +331,19 @@ jobs:
           grid_close='  </div>\n</section>'
           if menu.count(grid_close)!=1: raise SystemExit('Penutup grid menu tidak ditemukan tepat satu kali')
           s=s[:menu_start]+menu+s[menu_end:]
-          # Add the stylus instruction only to individual learning screens, never Home or the activity menu.
+          # Add the stylus instruction to every activity screen, excluding Home and Menu Belajar.
           tip='<p class="lesson-stylus-tip">Gunakan stylus (pena sentuh) untuk menulis di layar HP agar lebih nyaman dan rapi.</p>'
-          lesson_ids=['uppercase','lowercase','numbers','words']
-          for lesson_id in lesson_ids:
-              pattern=r'(<section\b(?=[^>]*\bid=["\']'+re.escape(lesson_id)+r'["\'])[^>]*>)(.*?)(</section>)'
-              match=re.search(pattern,s,re.S|re.I)
-              if not match: raise SystemExit('Halaman latihan tidak ditemukan: '+lesson_id)
-              body=match.group(2)
-              if 'lesson-stylus-tip' not in body:
-                  body=body+tip
-                  s=s[:match.start(2)]+body+s[match.end(2):]
+          section_pattern=re.compile(r'(<section\\b[^>]*>)(.*?)(</section>)',re.S|re.I)
+          def add_lesson_tip(match):
+              opening,body,closing=match.groups()
+              if re.search(r'\\bid=["\\'](?:welcome|menu)["\\']',opening,re.I):
+                  return match.group(0)
+              if 'screen' not in opening or 'lesson-stylus-tip' in body:
+                  return match.group(0)
+              return opening+body+tip+closing
+          s=section_pattern.sub(add_lesson_tip,s)
+          if 'lesson-stylus-tip' not in s:
+              raise SystemExit('Tidak ada halaman latihan untuk memasang petunjuk stylus')
           css_menu="""<style>
           body{background:#dff4f7 url('background.jpg') center center/cover fixed no-repeat}
           .menu-top{justify-content:flex-end}
