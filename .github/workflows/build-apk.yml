@@ -310,7 +310,7 @@ jobs:
               menu=menu.replace(old,new,1)
           grid_close='  </div>\\n</section>'
           if menu.count(grid_close)!=1: raise SystemExit('Penutup grid menu tidak ditemukan tepat satu kali')
-          menu=menu.replace(grid_close,'  </div>\\n  <p class="menu-tip"><strong>Tips:</strong> Gunakan stylus (pena sentuh) atau jari untuk menulis di layar HP agar lebih nyaman dan rapi.</p>\\n</section>',1)
+          menu=menu.replace(grid_close,'  </div>\\n  <p class="menu-tip"><strong>Tips:</strong> Gunakan stylus (pena sentuh) untuk menulis di layar HP agar lebih nyaman dan rapi.</p>\\n</section>',1)
           s=s[:menu_start]+menu+s[menu_end:]
           css_menu="""<style>
           body{background:#dff4f7 url('background.jpg') center center/cover fixed no-repeat}
@@ -369,11 +369,6 @@ jobs:
         run: |
           gradle --no-daemon --init-script "$RUNNER_TEMP/force-java17.gradle" -p "$PROJECT_DIR" assembleDebug
 
-      - name: Package revised source
-        shell: bash
-        run: |
-          zip -qr BelajarMenulisCeria_Source_1.9.2.zip "$PROJECT_DIR"
-
       - name: Rename APK
         shell: bash
         run: |
@@ -381,7 +376,7 @@ jobs:
           test -s "$APK_PATH"
           cp "$APK_PATH" BMC-1.9.2.apk
 
-      - name: Upload APK and revised source
+      - name: Upload APK only
         uses: actions/upload-artifact@v4
         with:
           name: BelajarMenulisCeria-1.9.2
