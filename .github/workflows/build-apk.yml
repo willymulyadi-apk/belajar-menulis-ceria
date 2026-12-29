@@ -200,6 +200,9 @@ jobs:
           if end<0: raise SystemExit('Penutup welcome section tidak ditemukan')
           end += len('</section>')
           home=s[start:end]
+          print('RAW WELCOME SECTION:',repr(home))
+          print('ALL SOURCE BUTTONS:',repr(re.findall(r'<button\\b[^>]*>.*?</button>',s,re.S|re.I)[:80]))
+          print('ALL SOURCE TITLE TEXT:',repr(re.findall(r'.{0,100}(?:Tulis Namamu|MULAI BELAJAR|Keluar|Belajar Ceria).{0,120}',s,re.I)))
           old='<div class="top"><strong>🌈 Belajar Ceria</strong>'
           if home.count(old)!=1: raise SystemExit('Judul atas Home tidak ditemukan tepat satu kali')
           home=home.replace(old,'<div class="top"><strong>🌈 Belajar Menulis Ceria</strong>',1)
