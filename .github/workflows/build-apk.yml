@@ -77,7 +77,7 @@ jobs:
           print("Original JavaScript syntax is valid. No regex-based source rewriting was performed.")
           PY
 
-      - name: Apply Home and startup music revisions
+      - name: Verify Home revisions and reinforce Android music startup
         shell: bash
         run: |
           python3 - <<'PY'
@@ -85,50 +85,38 @@ jobs:
           import re, subprocess
           html_path = Path("app/src/main/assets/index.html")
           html = html_path.read_text(encoding="utf-8")
-          # Scope all Home edits to the welcome section, preserving other screens.
-          match = re.search(r'(<section id="welcome".*?</section>)', html, flags=re.S)
-          if not match:
-              raise SystemExit("Welcome screen section was not found.")
-          home = match.group(1)
-          home = home.replace("🌈 Belajar Ceria", "🌈 Belajar Menulis Ceria")
-          home = re.sub(r'<button\\b[^>]*onclick="showScreen\\([\\\']donate[\\\'][)]"[^>]*>.*?</button>\\s*', '', home, flags=re.S)
-          home = re.sub(r'<p\\b[^>]*class="[^"]*\\bsub\\b[^"]*"[^>]*>.*?</p>\\s*', '', home, flags=re.S)
-          home = re.sub(r'<p\\b[^>]*>\\s*Belajar jadi lebih seru setiap hari[^<]*</p>\\s*', '', home, flags=re.S)
-          # Make the Home title editable and persistent without altering other headings.
-          if 'id="homeTitle"' not in home:
-              home, n = re.subn(r'<h1([^>]*)>(.*?)</h1>', r'<h1 id="homeTitle" contenteditable="true" role="textbox" aria-label="Edit judul aplikasi" spellcheck="false">\\2</h1>', home, count=1, flags=re.S)
-              if n != 1:
-                  raise SystemExit("Home title heading was not found.")
-          html = html[:match.start(1)] + home + html[match.end(1):]
-          title_init = "const homeTitle=document.getElementById('homeTitle');"
-          if title_init not in html:
-              script_anchor = "</script>"
-              persistence = "\\nconst homeTitle=document.getElementById('homeTitle');if(homeTitle){const savedHomeTitle=localStorage.getItem('bmcHomeTitle');if(savedHomeTitle)homeTitle.textContent=savedHomeTitle;homeTitle.addEventListener('input',()=>localStorage.setItem('bmcHomeTitle',homeTitle.textContent.trim()));homeTitle.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();homeTitle.blur();}}); }\\n"
-              if script_anchor not in html: raise SystemExit("Inline script block was not found.")
-              html = html.replace(script_anchor, persistence + script_anchor, 1)
-          html_path.write_text(html, encoding="utf-8")
-
-          # Trigger the already-enabled WebView media autoplay after the document loads.
+          required = [
+              '🌈 Belajar Menulis Ceria',
+              'id="homeTitle" contenteditable="true"',
+              "localStorage.setItem('bmcHomeTitle'",
+              'function requestMusicStart()',
+          ]
+          for item in required:
+              if item not in html:
+                  raise SystemExit(f"Expected Home feature missing from source: {item}")
+          if 'Belajar sambil bermain!' in html or 'Belajar jadi lebih seru setiap hari' in html:
+              raise SystemExit("A Home tagline requested for removal is still present.")
           kt_path = Path("app/src/main/java/id/ceriabaca/belajarmenulis/MainActivity.kt")
           kt = kt_path.read_text(encoding="utf-8")
-          old = "webView.webViewClient = WebViewClient()"
-          new = '''webView.webViewClient = object : WebViewClient() {
+          old = "        webView.webViewClient = WebViewClient()"
+          new = '''        webView.webViewClient = object : WebViewClient() {
                   override fun onPageFinished(view: WebView?, url: String?) {
                       super.onPageFinished(view, url)
-                      view?.postDelayed({ view.evaluateJavascript("if(typeof requestMusicStart==='function'){requestMusicStart();}", null) }, 250)
+                      view?.postDelayed({
+                          view.evaluateJavascript("if(typeof requestMusicStart==='function'){requestMusicStart();}", null)
+                      }, 300)
                   }
               }'''
           if old in kt:
               kt = kt.replace(old, new, 1)
-          elif 'requestMusicStart();' not in kt:
-              raise SystemExit("WebView page-finished hook was not found in expected form.")
+          elif 'if(typeof requestMusicStart' not in kt:
+              raise SystemExit("Could not safely locate the WebViewClient initialization.")
           kt_path.write_text(kt, encoding="utf-8")
-
           scripts = re.findall(r'<script>(.*?)</script>', html, flags=re.S)
-          if not scripts: raise SystemExit("No inline JavaScript was found after edits.")
+          if not scripts: raise SystemExit("No inline JavaScript was found.")
           Path('/tmp/bmc-inline.js').write_text("\\n".join(scripts), encoding='utf-8')
           subprocess.run(['node', '--check', '/tmp/bmc-inline.js'], check=True)
-          print("Home updates applied; original Home title/music controls preserved; JavaScript syntax valid.")
+          print("Home content verified; Android retries music after page load; JavaScript syntax valid.")
           PY
 
       - name: Find Android Project
