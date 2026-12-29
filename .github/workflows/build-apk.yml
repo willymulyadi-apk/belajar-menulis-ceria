@@ -200,38 +200,24 @@ jobs:
           if end<0: raise SystemExit('Penutup welcome section tidak ditemukan')
           end += len('</section>')
           home=s[start:end]
-          print('RAW WELCOME SECTION:',repr(home))
-          print('ALL SOURCE BUTTONS:',repr(re.findall(r'<button\\b[^>]*>.*?</button>',s,re.S|re.I)[:80]))
-          print('ALL SOURCE TITLE TEXT:',repr(re.findall(r'.{0,100}(?:Tulis Namamu|MULAI BELAJAR|Keluar|Belajar Ceria).{0,120}',s,re.I)))
-          old='<div class="top"><strong>🌈 Belajar Ceria</strong>'
-          if home.count(old)!=1: raise SystemExit('Judul atas Home tidak ditemukan tepat satu kali')
-          home=home.replace(old,'<div class="top"><strong>🌈 Belajar Menulis Ceria</strong>',1)
-          exit_match=re.search(r'<button\b(?=[^>]*onclick="([^"]*)")[^>]*>.*?Keluar.*?</button>',home,re.S|re.I)
-          if not exit_match: raise SystemExit('Tombol Keluar tidak ditemukan')
-          exit_html='<button class="home-icon exit-image-btn" onclick="'+exit_match.group(1)+'" aria-label="Keluar"><img src="keluar.png" alt="Keluar"></button>'
-          home=home[:exit_match.start()]+exit_html+home[exit_match.end():]
-          start_match=re.search(r'<button\b(?=[^>]*onclick="([^"]*)")[^>]*>.*?MULAI BELAJAR.*?</button>',home,re.S|re.I)
-          if not start_match: raise SystemExit('Tombol Mulai Belajar tidak ditemukan')
-          start_html='<button class="main-btn start-image-btn" onclick="'+start_match.group(1)+'" aria-label="Ayo Mulai"><img src="ayo_mulai.png" alt="Ayo Mulai"></button><p class="home-tip">Gunakan stylus (pena sentuh) untuk menulis di layar HP agar lebih nyaman dan rapi.</p>'
-          home=home[:start_match.start()]+start_html+home[start_match.end():]
-          heading_match=re.search(r'<h[1-6]\b[^>]*>.*?</h[1-6]>',home,re.S|re.I)
-          if heading_match:
-              home=home[:heading_match.start()]+'<h1 id="homeTitle" contenteditable="true" role="textbox" aria-label="Edit nama" spellcheck="false">Tulis Namamu Disini</h1>'+home[heading_match.end():]
-          else:
-              title_match=re.search(r'(<[^>]+>)([^<>]*Tulis Namamu Disini[^<>]*)(</[^>]+>)',home,re.S|re.I)
-              if title_match:
-                  home=home[:title_match.start()]+'<h1 id="homeTitle" contenteditable="true" role="textbox" aria-label="Edit nama" spellcheck="false">Tulis Namamu Disini</h1>'+home[title_match.end():]
-              else:
-                  print('DEBUG HOME SECTION FOR HEADING:',repr(home[:7000]))
-                  raise SystemExit('Elemen judul pada Home tidak ditemukan')
-          image_pattern=r"""(<img class="mascot" id="homeMascot"[^>]*>)\s*<button class="small"[^>]*>.*?</button>\s*(<input id="homeImageInput"[^>]*>)"""
-          image_replacement=r"""<div class="home-image-wrap">\1<button class="home-image-edit" type="button" aria-label="Ganti gambar" title="Ganti gambar" onclick="document.getElementById('homeImageInput').click()">✎</button></div>\2"""
-          home,n_image=re.subn(image_pattern,image_replacement,home,count=1,flags=re.S)
-          if n_image!=1: raise SystemExit('Tombol Ganti Gambar / gambar utama tidak cocok untuk diubah menjadi ikon pensil')
-          home,n_sub=re.subn(r'<p class="sub">.*?</p>','',home,count=1,flags=re.S)
-          if n_sub!=1: raise SystemExit('Kalimat subjudul Home tidak ditemukan')
-          home,n_note=re.subn(r'<p class="note">.*?</p>','',home,count=1,flags=re.S)
-          if n_note!=1: raise SystemExit('Kalimat note Home tidak ditemukan')
+          # Rebuild the Home markup from the verified source structure. Keep the original JS actions.
+          if 'onclick="exitApp()"' not in home or 'onclick="startLearning()"' not in home:
+              raise SystemExit('Aksi asli Keluar atau Mulai Belajar tidak ditemukan')
+          if 'id="homeMascot"' not in home or 'id="homeImageInput"' not in home:
+              raise SystemExit('Elemen gambar utama Home tidak ditemukan')
+          home='''<section id="welcome" class="screen active">
+            <div class="top"><strong>🌈 Belajar Menulis Ceria</strong><div class="top-actions">
+              <button class="home-icon exit-image-btn" onclick="exitApp()" aria-label="Keluar"><img src="keluar.png" alt="Keluar"></button>
+              <button class="music-mini" id="musicButton" aria-label="Matikan musik" title="Musik ON" onclick="toggleMusic()"><span class="music-note">♪</span></button>
+            </div></div>
+            <img class="mascot" id="homeMascot" src="children-writing.png" alt="Gambar utama Belajar Menulis Ceria">
+            <button class="small home-image-edit" type="button" aria-label="Ganti gambar" title="Ganti gambar" onclick="document.getElementById('homeImageInput').click()">✎</button>
+            <input id="homeImageInput" type="file" accept="image/png,image/jpeg,image/webp" hidden onchange="handleHomeImageUpload(event)">
+            <h1 id="homeTitle" contenteditable="true" role="textbox" aria-label="Edit nama" spellcheck="false">Tulis Namamu Disini</h1>
+            <button class="main-btn start-image-btn" onclick="startLearning()" aria-label="Ayo Mulai"><img src="ayo_mulai.png" alt="Ayo Mulai"></button>
+            <p class="home-tip">Gunakan stylus (pena sentuh) untuk menulis di layar HP agar lebih nyaman dan rapi</p>
+            <p class="developer-credit">By ArkaNa</p>
+          </section>'''
           css="""<style>
           .home-image-wrap{position:relative;width:min(72vw,270px);margin:8px auto}
           .home-image-wrap .mascot{display:block;width:100%;height:auto;margin:0}
