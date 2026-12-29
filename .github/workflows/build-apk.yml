@@ -111,6 +111,7 @@ jobs:
           .home-image-edit{position:absolute;right:5px;bottom:5px;width:38px;height:38px;border:2px solid #fff;border-radius:50%;background:#fff0f5;color:#8c3657;box-shadow:0 3px 8px #28405d55;font-size:22px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;padding:0}
           #homeTitle{min-width:220px;max-width:90%;padding:4px 8px;border-radius:10px;outline-offset:3px}
           #homeTitle:focus{outline:2px dashed #55a9d6}
+          .developer-credit{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);margin:0;z-index:5;white-space:nowrap}
           </style>"""
           # Replace the Home section using offsets from the unchanged source first.
           s=s[:start]+home+s[end:]
@@ -122,6 +123,9 @@ jobs:
           if s.count('id="homeMascot"')!=1: raise SystemExit('Gambar utama Home tidak ditemukan tepat satu kali')
           if 'Ganti Gambar' in s: raise SystemExit('Tombol Ganti Gambar lama masih tertinggal')
           if 'home-image-edit' not in s: raise SystemExit('Ikon edit gambar tidak ditemukan')
+          # Remove the door symbol from the logout label without changing its action.
+          s=s.replace('🚪','')
+          if '🚪' in s: raise SystemExit('Ikon pintu masih tertinggal')
           if 'bmcHomeTitle' in s: raise SystemExit('Penyimpanan judul tampaknya sudah pernah dipasang')
           addon="""<script>
           (function(){
