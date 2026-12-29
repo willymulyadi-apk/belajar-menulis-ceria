@@ -333,10 +333,10 @@ jobs:
           s=s[:menu_start]+menu+s[menu_end:]
           # Add the stylus instruction to every activity screen, excluding Home and Menu Belajar.
           tip='<p class="lesson-stylus-tip">Gunakan stylus (pena sentuh) untuk menulis di layar HP agar lebih nyaman dan rapi.</p>'
-          section_pattern=re.compile(r'(<section\\b[^>]*>)(.*?)(</section>)',re.S|re.I)
+          section_pattern=re.compile(r'(<section\b[^>]*>)(.*?)(</section>)',re.S|re.I)
           def add_lesson_tip(match):
               opening,body,closing=match.groups()
-              if re.search(r'\\bid=["\\'](?:welcome|menu)["\\']',opening,re.I):
+              if re.search(r'\bid=["\\'](?:welcome|menu)["\\']',opening,re.I):
                   return match.group(0)
               if 'screen' not in opening or 'lesson-stylus-tip' in body:
                   return match.group(0)
