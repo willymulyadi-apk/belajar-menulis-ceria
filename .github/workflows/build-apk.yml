@@ -58,168 +58,23 @@ jobs:
           test -f "BelajarMenulisCeria_Android_Source.zip"
           unzip -o "BelajarMenulisCeria_Android_Source.zip" -d .
 
-      - name: Apply requested app revisions
+      - name: Validate original app JavaScript without destructive patching
         shell: bash
         run: |
           python3 - <<'PY'
           from pathlib import Path
           import re
-
-          root = Path(".")
-          html_path = root / "app/src/main/assets/index.html"
-          kt_path = root / "app/src/main/java/id/ceriabaca/belajarmenulis/MainActivity.kt"
-          gradle_path = root / "app/build.gradle.kts"
-          html = html_path.read_text(encoding="utf-8")
-
-          # Remove Donate button, page, and page-only styles.
-          html = re.sub(r'^.*\.donate-box\{[^}]*\}.*$\n?', '', html, flags=re.M)
-          html = re.sub(r'^\.screen#donate[^\n]*\n?', '', html, flags=re.M)
-          html = re.sub(r'\s*<button class="main-btn green" onclick="showScreen\(\'donate\'\)">💝 DONATE</button>', '', html)
-          html = re.sub(r'<section id="donate" class="screen">.*?</section>\s*', '', html, flags=re.S)
-          # Remove the exact orphaned QRIS tail. Use literal replacement to avoid regex-brace parsing errors.
-          html = html.replace("else{const a=document.createElement('a');a.href='qris-arkana.jpg';a.download='QRIS-ArkaNa-Service.jpg';a.click();}}\\n,190);}catch(e){}}\\n", "")
-
-          # Home image replacement control.
-          old_img = '<img class="mascot" src="children-writing.png" alt="Anak laki-laki dan perempuan sedang belajar menulis"><h1>Belajar Menulis Ceria</h1><p class="sub">Ayo belajar sambil bermain!</p>'
-          new_img = '''<img class="mascot" id="homeMascot" src="children-writing.png" alt="Gambar utama Belajar Menulis Ceria"><h1>Belajar Menulis Ceria</h1><p class="sub">Ayo belajar sambil bermain!</p>
-          <button class="small image-change" type="button" onclick="document.getElementById('homeImageInput').click()">🖼️ Ganti Gambar</button>
-          <input id="homeImageInput" type="file" accept="image/png,image/jpeg,image/webp" hidden onchange="handleHomeImageUpload(event)">'''
-          if old_img not in html:
-              if 'id="homeImageInput"' not in html:
-                  raise SystemExit("Markup gambar utama tidak cocok; hentikan build agar source tidak rusak.")
-          else:
-              html = html.replace(old_img, new_img, 1)
-          html = html.replace('.home-actions{display:flex;', '.image-change{margin:0 auto 3px;padding:7px 13px;font-size:12px;min-height:0}.home-actions{display:flex;')
-
-          scoring = r"""
-          // Penilaian mengikuti jalur titik vektor yang sama dengan panduan di layar.
-          function scoreAgainstGuide(inkCanvas,label,minimumInk=28){
-            const w=inkCanvas.width,h=inkCanvas.height,dpr=window.devicePixelRatio||1;
-            const src=inkCanvas.getContext('2d').getImageData(0,0,w,h).data;
-            let inkPixels=0,minX=w,minY=h,maxX=0,maxY=0;
-            for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2){const k=(y*w+x)*4;if(src[k+3]>32){inkPixels++;minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);}}
-            if(inkPixels<minimumInk)return {ok:false,reason:'empty'};
-            const dots=buildGuideDots(String(label||'').trim(),w/dpr,h/dpr);
-            if(!dots.length)return {ok:false,reason:'guide'};
-            const ref=document.createElement('canvas');ref.width=w;ref.height=h;
-            const rc=ref.getContext('2d');rc.fillStyle='#000';
-            const radius=5.8*dpr;
-            for(const [x,y] of dots){rc.beginPath();rc.arc(x*dpr,y*dpr,radius,0,Math.PI*2);rc.fill();}
-            const refData=rc.getImageData(0,0,w,h).data;
-            const cell=Math.max(3,Math.round(dpr*3.5)),cols=Math.ceil(w/cell),rows=Math.ceil(h/cell);
-            const user=new Uint8Array(cols*rows),target=new Uint8Array(cols*rows);
-            for(let gy=0;gy<rows;gy++)for(let gx=0;gx<cols;gx++){
-              let u=false,t=false;
-              for(let yy=gy*cell;yy<Math.min(h,(gy+1)*cell);yy+=2)for(let xx=gx*cell;xx<Math.min(w,(gx+1)*cell);xx+=2){const k=(yy*w+xx)*4;if(src[k+3]>32)u=true;if(refData[k+3]>32)t=true;}
-              const i=gy*cols+gx;if(u)user[i]=1;if(t)target[i]=1;
-            }
-            function dilate(mask,r){const out=new Uint8Array(mask.length);for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)if(mask[y*cols+x])for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(dx*dx+dy*dy>r*r+1)continue;const xx=x+dx,yy=y+dy;if(xx>=0&&xx<cols&&yy>=0&&yy<rows)out[yy*cols+xx]=1;}return out;}
-            const du=dilate(user,2),dt=dilate(target,2);let near=0,covered=0,uc=0,tc=0;
-            for(let i=0;i<user.length;i++){if(user[i]){uc++;if(dt[i])near++;}if(target[i]){tc++;if(du[i])covered++;}}
-            const precision=near/Math.max(1,uc),recall=covered/Math.max(1,tc),f1=2*precision*recall/Math.max(.0001,precision+recall);
-            const userRatio=Math.max(1,maxX-minX)/Math.max(1,maxY-minY);
-            let tx0=cols,ty0=rows,tx1=0,ty1=0;
-            for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)if(target[y*cols+x]){tx0=Math.min(tx0,x);tx1=Math.max(tx1,x);ty0=Math.min(ty0,y);ty1=Math.max(ty1,y);}
-            const targetRatio=Math.max(1,tx1-tx0)/Math.max(1,ty1-ty0),ratioFit=Math.min(userRatio/targetRatio,targetRatio/userRatio);
-            return {ok:f1>=.34&&precision>=.27&&recall>=.30&&ratioFit>=.48,reason:'scored'};
-          }
-          function checkWriting(){
-            const ink=boardApi&&boardApi.inkCanvas;if(!ink)return;
-            const result=document.getElementById('checkResult'),score=scoreAgainstGuide(ink,items[itemIndex]||'A',28);
-            if(score.reason==='empty'){result.textContent='Belum ada tulisan. Yuk, coba ikuti titik-titiknya!';result.style.color='#c24b70';playFeedback('retry');}
-            else if(score.reason==='guide'){result.textContent='Panduan belum siap. Coba pilih huruf atau angka lagi.';result.style.color='#c24b70';}
-            else if(score.ok){result.textContent='🎉 Hebat! Kamu sudah berusaha mengikuti bentuknya!';result.style.color='#16834b';playFeedback('success');}
-            else{result.textContent='😊 Bagus sudah mencoba! Yuk, ikuti titik-titiknya sekali lagi.';result.style.color='#c07835';playFeedback('retry');}
-          }
-          function checkWordWriting(){
-            const ink=wordBoardApi&&wordBoardApi.inkCanvas,result=document.getElementById('wordCheckResult');if(!ink||!result)return;
-            const label=(document.getElementById('wordPrompt').textContent||'').trim(),score=scoreAgainstGuide(ink,label,45);
-            if(score.reason==='empty'){result.textContent='Belum ada tulisan. Yuk, coba ikuti titik-titik katanya!';result.style.color='#c24b70';playFeedback('retry');}
-            else if(score.reason==='guide'){result.textContent='Panduan kata belum siap. Coba masukkan kata lain.';result.style.color='#c24b70';}
-            else if(score.ok){result.textContent='🎉 Hebat! Tulisan katamu sudah mengikuti panduan!';result.style.color='#16834b';playFeedback('success');}
-            else{result.textContent='😊 Terus berlatih, ya! Coba ikuti titik-titiknya dengan perlahan.';result.style.color='#c07835';playFeedback('retry');}
-          }
-          function handleHomeImageUpload(event){
-            const file=event.target.files&&event.target.files[0];if(!file)return;
-            if(!/^image\/(png|jpeg|webp)$/.test(file.type)){alert('Pilih gambar JPG, PNG, atau WebP.');event.target.value='';return;}
-            if(file.size>10*1024*1024){alert('Ukuran gambar maksimal 10 MB.');event.target.value='';return;}
-            const reader=new FileReader();
-            reader.onload=()=>{const img=new Image();img.onload=()=>{
-              const max=1200,scale=Math.min(1,max/Math.max(img.width,img.height)),canvas=document.createElement('canvas');
-              canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
-              canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
-              const data=canvas.toDataURL('image/jpeg',.82);
-              try{localStorage.setItem('belajarCeriaHomeImage',data);document.getElementById('homeMascot').src=data;}
-              catch(e){alert('Penyimpanan gambar penuh. Pilih gambar yang lebih kecil.');}
-            };img.onerror=()=>alert('Gambar tidak dapat dibuka.');img.src=reader.result;};
-            reader.onerror=()=>alert('Gagal membaca gambar.');reader.readAsDataURL(file);event.target.value='';
-          }
-          window.addEventListener('DOMContentLoaded',()=>{try{const saved=localStorage.getItem('belajarCeriaHomeImage');if(saved){const img=document.getElementById('homeMascot');if(img)img.src=saved;}}catch(e){}});
-          """
-          # Remove the original word checker before inserting the new shared scoring functions.
-          old_word = re.search(r"function checkWordWriting\(\)\{.*?\n\}", html, re.S)
-          if old_word:
-              html = html[:old_word.start()] + html[old_word.end():]
-          start = html.find("function checkWriting(){")
-          end = html.find("function openWordEmptyModal()", start)
-          if start < 0 or end < 0:
-              raise SystemExit("Fungsi penilaian lama tidak ditemukan; hentikan build.")
-          html = html[:start] + scoring + "\n" + html[end:]
-          html_path.write_text(html, encoding="utf-8")
-          # Validate inline JavaScript before building; a successful Android compile alone is not enough.
-          scripts = re.findall(r'<script>(.*?)</script>', html, flags=re.S)
-          Path("/tmp/bmc-inline.js").write_text("\n".join(scripts), encoding="utf-8")
           import subprocess
+          html_path = Path("app/src/main/assets/index.html")
+          if not html_path.exists():
+              raise SystemExit("Android HTML asset was not found after extraction.")
+          html = html_path.read_text(encoding="utf-8")
+          scripts = re.findall(r'<script>(.*?)</script>', html, flags=re.S)
+          if not scripts:
+              raise SystemExit("No inline JavaScript was found.")
+          Path("/tmp/bmc-inline.js").write_text("\\n".join(scripts), encoding="utf-8")
           subprocess.run(["node", "--check", "/tmp/bmc-inline.js"], check=True)
-
-          # Android WebView file chooser for the image input.
-          kt = kt_path.read_text(encoding="utf-8")
-          if "onShowFileChooser" not in kt:
-              kt = kt.replace("import android.webkit.WebChromeClient\n", "import android.webkit.WebChromeClient\nimport android.webkit.ValueCallback\nimport android.webkit.WebChromeClient.FileChooserParams\n")
-              kt = kt.replace("    private val createQrisRequest = 4107\n", "    private val createQrisRequest = 4107\n    private val imagePickerRequest = 4108\n    private var imageUploadCallback: ValueCallback<Array<Uri>>? = null\n")
-              kt = kt.replace("        webView.webChromeClient = WebChromeClient()\n", """        webView.webChromeClient = object : WebChromeClient() {
-                  override fun onShowFileChooser(view: WebView?, callback: ValueCallback<Array<Uri>>?, params: FileChooserParams?): Boolean {
-                      imageUploadCallback?.onReceiveValue(null)
-                      imageUploadCallback = callback
-                      return try {
-                          val intent = params?.createIntent() ?: Intent(Intent.ACTION_GET_CONTENT).apply {
-                              addCategory(Intent.CATEGORY_OPENABLE)
-                              type = "image/*"
-                          }
-                          startActivityForResult(intent, imagePickerRequest)
-                          true
-                      } catch (e: Exception) {
-                          imageUploadCallback = null
-                          false
-                      }
-                  }
-              }
-          """)
-              marker = "        if (requestCode == createQrisRequest && resultCode == RESULT_OK) {"
-              result_handler = """        if (requestCode == imagePickerRequest) {
-                  val uri = if (resultCode == RESULT_OK) data?.data else null
-                  imageUploadCallback?.onReceiveValue(if (uri != null) arrayOf(uri) else null)
-                  imageUploadCallback = null
-                  return
-              }
-          """
-              kt = kt.replace(marker, result_handler + marker)
-              kt = kt.replace("    @Deprecated(\"Deprecated in Java\")\n    override fun onBackPressed()", """    override fun onDestroy() {
-              imageUploadCallback?.onReceiveValue(null)
-              imageUploadCallback = null
-              super.onDestroy()
-          }
-
-          @Deprecated("Deprecated in Java")
-          override fun onBackPressed()""")
-              kt_path.write_text(kt, encoding="utf-8")
-
-          # Fail closed if key changes were not applied.
-          final_html = html_path.read_text(encoding="utf-8")
-          assert "DONATE" not in final_html and 'id="donate"' not in final_html
-          assert 'id="homeImageInput"' in final_html and "scoreAgainstGuide" in final_html
-          assert "onShowFileChooser" in kt_path.read_text(encoding="utf-8")
-          print("Source revisions applied: donate removed, image picker enabled, child-friendly scoring installed.")
+          print("Original JavaScript syntax is valid. No regex-based source rewriting was performed.")
           PY
 
       - name: Find Android Project
