@@ -335,7 +335,7 @@ jobs:
           tip='<p class="lesson-stylus-tip">Gunakan stylus (pena sentuh) untuk menulis di layar HP agar lebih nyaman dan rapi.</p>'
           lesson_ids=['uppercase','lowercase','numbers','words']
           for lesson_id in lesson_ids:
-              pattern=r'(<section\\b(?=[^>]*\\bid=["\\']'+re.escape(lesson_id)+r'["\\'])[^>]*>)(.*?)(</section>)'
+              pattern=r'(<section\b(?=[^>]*\bid=["\']'+re.escape(lesson_id)+r'["\'])[^>]*>)(.*?)(</section>)'
               match=re.search(pattern,s,re.S|re.I)
               if not match: raise SystemExit('Halaman latihan tidak ditemukan: '+lesson_id)
               body=match.group(2)
