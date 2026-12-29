@@ -77,42 +77,39 @@ jobs:
           print("Original JavaScript syntax is valid. No regex-based source rewriting was performed.")
           PY
 
-      - name: Apply Home revisions from verified source structure
+      - name: Apply Home revisions from exact uploaded ZIP markup
         shell: bash
         run: |
           python3 - <<'PY'
           from pathlib import Path
           import re, subprocess
-          p = Path("app/src/main/assets/index.html")
-          s = p.read_text(encoding="utf-8")
-          edits = [
-              ('<div class="top"><strong>🌈 Belajar Ceria</strong>', '<div class="top"><strong>🌈 Belajar Menulis Ceria</strong>'),
-              ('<img class="mascot" src="children-writing.png" alt="Anak laki-laki dan perempuan sedang belajar menulis"><h1>Belajar Menulis Ceria</h1><p class="sub">Ayo belajar sambil bermain!</p>', '<img class="mascot" src="children-writing.png" alt="Anak laki-laki dan perempuan sedang belajar menulis"><h1 id="homeTitle" contenteditable="true" role="textbox" aria-label="Edit judul aplikasi" spellcheck="false">Belajar Menulis Ceria</h1>'),
-              ('  <button class="main-btn green" onclick="showScreen(\'donate\')">💝 DONATE</button>\n', ''),
-              ('  <p class="note">Belajar jadi lebih seru setiap hari ✨</p><p class="developer-credit">By ArkaNa</p>', '  <p class="developer-credit">By ArkaNa</p>'),
-              ("function startMusicFromTap(){if(musicOn)startMusic();}\nfunction startMusic(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audioCtx=audioCtx||new AC();if(audioCtx.state==='suspended')audioCtx.resume();if(musicTimer)return;musicTimer=setInterval(()=>{if(!musicOn||!audioCtx)return;const now=audioCtx.currentTime,step=noteStep++%happyMelody.length,hz=happyMelody[step];", "function startMusicFromTap(){if(musicOn)startMusic(true);}\nlet musicResumePending=false;\nasync function startMusic(fromGesture=false){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audioCtx=audioCtx||new AC();if(audioCtx.state==='suspended')await audioCtx.resume();if(audioCtx.state!=='running'){musicResumePending=true;return;}musicResumePending=false;if(musicTimer)return;musicTimer=setInterval(()=>{if(!musicOn||!audioCtx||audioCtx.state!=='running')return;const now=audioCtx.currentTime,step=noteStep++%happyMelody.length,hz=happyMelody[step];"),
-              ("window.addEventListener('load',()=>{updateMusicButton();if(musicOn){startMusic();}});", "function requestMusicStart(){if(musicOn)startMusic(false);}\nwindow.addEventListener('load',()=>{updateMusicButton();requestMusicStart();});\nwindow.addEventListener('pageshow',requestMusicStart);\ndocument.addEventListener('visibilitychange',()=>{if(!document.hidden)requestMusicStart();});\nwindow.addEventListener('focus',requestMusicStart);\n['pointerdown','touchstart','keydown'].forEach(type=>document.addEventListener(type,()=>{if(musicOn&&(musicResumePending||!musicTimer))startMusic(true);},{once:true,passive:true}));")
+          p=Path('app/src/main/assets/index.html')
+          s=p.read_text(encoding='utf-8')
+          edits=[
+            ('<div class="top"><strong>🌈 Belajar Ceria</strong>', '<div class="top"><strong>🌈 Belajar Menulis Ceria</strong>'),
+            ('<img class="mascot" src="children-writing.png" alt="Anak laki-laki dan perempuan sedang belajar menulis"><h1>Belajar Menulis Ceria</h1><p class="sub">Ayo belajar sambil bermain!</p>',
+             '<img class="mascot" src="children-writing.png" alt="Anak laki-laki dan perempuan sedang belajar menulis"><h1 id="homeTitle" contenteditable="true" role="textbox" aria-label="Edit judul aplikasi" spellcheck="false">Belajar Menulis Ceria</h1>'),
+            ('  <button class="main-btn green" onclick="showScreen(\\'donate\\')">💝 DONATE</button>\n',''),
+            ('  <p class="note">Belajar jadi lebih seru setiap hari ✨</p><p class="developer-credit">By ArkaNa</p>',
+             '  <p class="developer-credit">By ArkaNa</p>'),
+            ("function startMusicFromTap(){if(musicOn)startMusic();}\nfunction startMusic(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audioCtx=audioCtx||new AC();if(audioCtx.state==='suspended')audioCtx.resume();if(musicTimer)return;musicTimer=setInterval(()=>{if(!musicOn||!audioCtx)return;const now=audioCtx.currentTime,step=noteStep++%happyMelody.length,hz=happyMelody[step];",
+             "function startMusicFromTap(){if(musicOn)startMusic(true);}\nlet musicResumePending=false;\nasync function startMusic(fromGesture=false){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audioCtx=audioCtx||new AC();if(audioCtx.state==='suspended')await audioCtx.resume();if(audioCtx.state!=='running'){musicResumePending=true;return;}musicResumePending=false;if(musicTimer)return;musicTimer=setInterval(()=>{if(!musicOn||!audioCtx||audioCtx.state!=='running')return;const now=audioCtx.currentTime,step=noteStep++%happyMelody.length,hz=happyMelody[step];"),
+            ("window.addEventListener('load',()=>{updateMusicButton();if(musicOn){startMusic();}});",
+             "function requestMusicStart(){if(musicOn)startMusic(false);}\nwindow.addEventListener('load',()=>{updateMusicButton();requestMusicStart();});\nwindow.addEventListener('pageshow',requestMusicStart);\nwindow.addEventListener('focus',requestMusicStart);\n['pointerdown','touchstart','keydown'].forEach(type=>document.addEventListener(type,()=>{if(musicOn&&(musicResumePending||!musicTimer))startMusic(true);},{once:true,passive:true}));")
           ]
-          for old, new in edits:
-              n=s.count(old)
-              if n != 1:
-                  raise SystemExit(f"Source mismatch ({n} matches): {old[:100]!r}")
-              s=s.replace(old,new,1)
-          # Persist the editable Home heading.
+          for old,new in edits:
+            n=s.count(old)
+            if n!=1: raise SystemExit(f'Pencocokan sumber gagal ({n}): {old[:110]!r}')
+            s=s.replace(old,new,1)
           anchor='let audioCtx=null,musicTimer=null,musicOn=true,noteStep=0;'
-          persist="const homeTitle=document.getElementById('homeTitle');if(homeTitle){const savedHomeTitle=localStorage.getItem('bmcHomeTitle');if(savedHomeTitle)homeTitle.textContent=savedHomeTitle;homeTitle.addEventListener('input',()=>localStorage.setItem('bmcHomeTitle',homeTitle.textContent.trim()));homeTitle.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();homeTitle.blur();}}); }\\n"
-          if s.count(anchor)!=1: raise SystemExit('Music initialization point mismatch.')
+          persist="const homeTitle=document.getElementById('homeTitle');if(homeTitle){const saved=localStorage.getItem('bmcHomeTitle');if(saved)homeTitle.textContent=saved;homeTitle.addEventListener('input',()=>localStorage.setItem('bmcHomeTitle',homeTitle.textContent.trim()));homeTitle.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();homeTitle.blur();}});}\n"
+          if s.count(anchor)!=1: raise SystemExit('Titik inisialisasi musik tidak ditemukan tepat satu kali.')
           s=s.replace(anchor,persist+anchor,1)
           p.write_text(s,encoding='utf-8')
-          # Remove the obsolete donation screen as well, if it exists.
-          s=p.read_text(encoding='utf-8')
-          donate=re.search(r'<section id="donate".*?</section>',s,re.S)
-          if donate: s=s[:donate.start()]+s[donate.end():]
-          p.write_text(s,encoding='utf-8')
           scripts=re.findall(r'<script>(.*?)</script>',s,re.S)
-          Path('/tmp/bmc-inline.js').write_text("\\n".join(scripts),encoding='utf-8')
+          Path('/tmp/bmc-inline.js').write_text('\n'.join(scripts),encoding='utf-8')
           subprocess.run(['node','--check','/tmp/bmc-inline.js'],check=True)
-          print('Home edits applied and inline JavaScript syntax validated.')
+          print('Revisi Home diterapkan; sintaks JavaScript valid.')
           PY
           python3 - <<'PY'
           from pathlib import Path
@@ -125,10 +122,8 @@ jobs:
                       view?.postDelayed({ view.evaluateJavascript("if(typeof requestMusicStart==='function'){requestMusicStart();}", null) }, 350)
                   }
               }'''
-          if old not in s and 'requestMusicStart();' not in s:
-              raise SystemExit('Expected WebViewClient line not found in MainActivity.kt')
-          if old in s: s=s.replace(old,new,1)
-          p.write_text(s,encoding='utf-8')
+          if s.count(old)!=1: raise SystemExit(f'Baris WebViewClient tidak cocok: {s.count(old)}')
+          p.write_text(s.replace(old,new,1),encoding='utf-8')
           PY
 
       - name: Find Android Project
