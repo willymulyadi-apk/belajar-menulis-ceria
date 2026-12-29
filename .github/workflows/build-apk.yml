@@ -211,9 +211,15 @@ jobs:
           if not start_match: raise SystemExit('Tombol Mulai Belajar tidak ditemukan')
           start_html='<button class="main-btn start-image-btn" onclick="'+start_match.group(1)+'" aria-label="Ayo Mulai"><img src="ayo_mulai.png" alt="Ayo Mulai"></button><p class="home-tip">Gunakan stylus (pena sentuh) untuk menulis di layar HP agar lebih nyaman dan rapi.</p>'
           home=home[:start_match.start()]+start_html+home[start_match.end():]
-          heading_match=re.search(r'<h1\b[^>]*>.*?</h1>',home,re.S|re.I)
-          if not heading_match: raise SystemExit('Judul utama Home tidak ditemukan')
-          home=home[:heading_match.start()]+'<h1 id="homeTitle" contenteditable="true" role="textbox" aria-label="Edit nama" spellcheck="false">Tulis Namamu Disini</h1>'+home[heading_match.end():]
+          heading_match=re.search(r'<h[1-6]\\b[^>]*>.*?</h[1-6]>',home,re.S|re.I)
+          if heading_match:
+              home=home[:heading_match.start()]+'<h1 id="homeTitle" contenteditable="true" role="textbox" aria-label="Edit nama" spellcheck="false">Tulis Namamu Disini</h1>'+home[heading_match.end():]
+          else:
+              title_match=re.search(r'(<[^>]+>)([^<>]*Tulis Namamu Disini[^<>]*)(</[^>]+>)',home,re.S|re.I)
+              if title_match:
+                  home=home[:title_match.start()]+'<h1 id="homeTitle" contenteditable="true" role="textbox" aria-label="Edit nama" spellcheck="false">Tulis Namamu Disini</h1>'+home[title_match.end():]
+              else:
+                  raise SystemExit('Elemen judul pada Home tidak ditemukan')
           image_pattern=r"""(<img class="mascot" id="homeMascot"[^>]*>)\s*<button class="small"[^>]*>.*?</button>\s*(<input id="homeImageInput"[^>]*>)"""
           image_replacement=r"""<div class="home-image-wrap">\1<button class="home-image-edit" type="button" aria-label="Ganti gambar" title="Ganti gambar" onclick="document.getElementById('homeImageInput').click()">✎</button></div>\2"""
           home,n_image=re.subn(image_pattern,image_replacement,home,count=1,flags=re.S)
@@ -390,11 +396,11 @@ jobs:
         run: |
           APK_PATH="$PROJECT_DIR/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK_PATH"
-          cp "$APK_PATH" BMC-1.9.5.apk
+          cp "$APK_PATH" BMC-1.9.6.apk
 
       - name: Upload APK only
         uses: actions/upload-artifact@v4
         with:
-          name: BelajarMenulisCeria-1.9.5
+          name: BelajarMenulisCeria-1.9.6
           path: BMC-1.9.3.apk
           if-no-files-found: error
