@@ -77,6 +77,38 @@ jobs:
           print("Original JavaScript syntax is valid. No regex-based source rewriting was performed.")
           PY
 
+      - name: Apply validated Home screen and music revisions
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re, subprocess
+          path = Path("app/src/main/assets/index.html")
+          html = path.read_text(encoding="utf-8")
+          replacements = [
+              ('<div class="top"><strong>🌈 Belajar Ceria</strong>', '<div class="top"><strong>🌈 Belajar Menulis Ceria</strong>'),
+              ('<img class="mascot" src="children-writing.png" alt="Anak laki-laki dan perempuan sedang belajar menulis"><h1>Belajar Menulis Ceria</h1><p class="sub">Ayo belajar sambil bermain!</p>', '<img class="mascot" src="children-writing.png" alt="Anak laki-laki dan perempuan sedang belajar menulis"><h1 id="homeTitle" contenteditable="true" role="textbox" aria-label="Edit judul aplikasi" spellcheck="false">Belajar Menulis Ceria</h1>'),
+              ('  <p class="note">Belajar jadi lebih seru setiap hari ✨</p><p class="developer-credit">By ArkaNa</p>', '  <p class="developer-credit">By ArkaNa</p>'),
+              ('function startMusicFromTap(){if(musicOn)startMusic();}\nfunction startMusic(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audioCtx=audioCtx||new AC();if(audioCtx.state===\'suspended\')audioCtx.resume();if(musicTimer)return;musicTimer=setInterval(()=>{if(!musicOn||!audioCtx)return;const now=audioCtx.currentTime,step=noteStep++%happyMelody.length,hz=happyMelody[step];', 'function startMusicFromTap(){if(musicOn)startMusic(true);}\nlet musicResumePending=false;\nasync function startMusic(fromGesture=false){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audioCtx=audioCtx||new AC();if(audioCtx.state===\'suspended\'){await audioCtx.resume();}if(audioCtx.state!==\'running\'){musicResumePending=true;return;}musicResumePending=false;if(musicTimer)return;musicTimer=setInterval(()=>{if(!musicOn||!audioCtx||audioCtx.state!==\'running\')return;const now=audioCtx.currentTime,step=noteStep++%happyMelody.length,hz=happyMelody[step];'),
+              ('// Mulai musik otomatis saat WebView selesai dimuat (mediaPlaybackRequiresUserGesture=false di Android).\nwindow.addEventListener(\'load\',()=>{updateMusicButton();if(musicOn){startMusic();}});', '// Coba mulai segera, lalu ulangi saat WebView aktif. Jika Android menahan autoplay,\n// percobaan dilanjutkan pada interaksi pertama tanpa perlu tombol ON/OFF.\nfunction requestMusicStart(){if(musicOn)startMusic(false);}\nwindow.addEventListener(\'load\',()=>{updateMusicButton();requestMusicStart();});\nwindow.addEventListener(\'pageshow\',requestMusicStart);\ndocument.addEventListener(\'visibilitychange\',()=>{if(!document.hidden)requestMusicStart();});\nwindow.addEventListener(\'focus\',requestMusicStart);\n[\'pointerdown\',\'touchstart\',\'keydown\'].forEach(type=>document.addEventListener(type,()=>{if(musicOn&&(musicResumePending||!musicTimer))startMusic(true);},{once:true,passive:true}));')
+          ]
+          for old, new in replacements:
+              count = html.count(old)
+              if count != 1:
+                  raise SystemExit(f"Expected exactly one source match, found {count}: {old[:90]!r}")
+              html = html.replace(old, new, 1)
+          title_anchor = 'let audioCtx=null,musicTimer=null,musicOn=true,noteStep=0;'
+          title_code = "const homeTitle=document.getElementById('homeTitle');\\nif(homeTitle){const savedHomeTitle=localStorage.getItem('bmcHomeTitle');if(savedHomeTitle)homeTitle.textContent=savedHomeTitle;homeTitle.addEventListener('input',()=>localStorage.setItem('bmcHomeTitle',homeTitle.textContent.trim()));homeTitle.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();homeTitle.blur();}}); }\\n"
+          if html.count(title_anchor) != 1:
+              raise SystemExit("Home title persistence insertion point was not unique.")
+          html = html.replace(title_anchor, title_code + title_anchor, 1)
+          path.write_text(html, encoding="utf-8")
+          scripts = re.findall(r'<script>(.*?)</script>', html, flags=re.S)
+          Path('/tmp/bmc-inline.js').write_text("\\n".join(scripts), encoding='utf-8')
+          subprocess.run(['node', '--check', '/tmp/bmc-inline.js'], check=True)
+          print('Home revisions applied; JavaScript syntax is valid.')
+          PY
+
       - name: Find Android Project
         shell: bash
         run: |
