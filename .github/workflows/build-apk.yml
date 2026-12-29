@@ -97,8 +97,8 @@ jobs:
           heading='<h1>Belajar Menulis Ceria</h1>'
           if home.count(heading)!=1: raise SystemExit('Judul utama Home tidak ditemukan tepat satu kali')
           home=home.replace(heading,'<h1 id="homeTitle" contenteditable="true" role="textbox" aria-label="Edit nama" spellcheck="false">Tulis Namamu Disini</h1>',1)
-          image_pattern=r'(<img class="mascot" id="homeMascot"[^>]*>)\\s*(<button class="small" type="button" onclick="document.getElementById\\(\\'homeImageInput\\'\\)\\.click\\(\\)">.*?</button>)\\s*(<input id="homeImageInput"[^>]*>)'
-          image_replacement=r'<div class="home-image-wrap">\\1<button class="home-image-edit" type="button" aria-label="Ganti gambar" title="Ganti gambar" onclick="document.getElementById(\'homeImageInput\').click()">✎</button></div>\\3'
+          image_pattern=r'(<img class="mascot" id="homeMascot"[^>]*>)\s*(<button class="small" type="button" onclick="document.getElementById\(\\'homeImageInput\\'\)\\.click\(\)">.*?</button>)\s*(<input id="homeImageInput"[^>]*>)'
+          image_replacement=r'<div class="home-image-wrap">\1<button class="home-image-edit" type="button" aria-label="Ganti gambar" title="Ganti gambar" onclick="document.getElementById(\'homeImageInput\').click()">✎</button></div>\3'
           home,n_image=re.subn(image_pattern,image_replacement,home,count=1,flags=re.S)
           if n_image!=1: raise SystemExit('Tombol Ganti Gambar / gambar utama tidak cocok untuk diubah menjadi ikon pensil')
           home,n_sub=re.subn(r'<p class="sub">.*?</p>','',home,count=1,flags=re.S)
