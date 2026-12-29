@@ -339,12 +339,17 @@ jobs:
           .menu-top .home-icon{display:flex;align-items:center;gap:7px;padding:7px 13px}
           .menu-top .home-icon img{width:34px;height:34px;object-fit:contain}
           #menu>h1{margin:20px 0 10px}
-          #menu .menu-grid{margin:clamp(18px,5vh,46px) auto 0;gap:16px;max-width:480px}
-          #menu .tile{min-height:clamp(145px,25vh,205px);padding:12px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(255,255,255,.68);box-shadow:0 6px 0 rgba(74,105,128,.22),0 10px 18px rgba(50,75,90,.12);text-shadow:0 1px 2px #fff}
-          #menu .tile img{width:clamp(78px,20vw,118px);height:clamp(78px,20vw,118px);object-fit:contain;display:block}
-          #menu .tile span{font-size:clamp(16px,4.5vw,20px);margin:0}
+          #menu .menu-grid{margin:clamp(18px,5vh,46px) auto 0;gap:12px;max-width:480px}
+          #menu .tile{min-height:clamp(135px,22vh,180px);padding:8px 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;text-shadow:0 1px 2px #fff}
+          #menu .tile img{width:clamp(112px,29vw,158px);height:clamp(112px,29vw,158px);object-fit:contain;display:block}
+          #menu .tile span{font-size:clamp(14px,3.6vw,17px);font-weight:600;margin:0}
+          #menu .menu-top .home-icon{background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding:4px 8px}
+          #menu .menu-top .home-icon img{width:48px;height:48px}
           #menu .menu-tip{width:min(100%,480px);margin:clamp(12px,3vh,24px) auto 0;padding:10px 13px;border-radius:14px;background:rgba(255,255,255,.78);font-size:clamp(12px,3.2vw,15px);line-height:1.45;color:#28405d}
-          @media(max-height:700px){#menu .menu-grid{margin-top:10px}#menu .tile{min-height:125px}#menu .tile img{width:74px;height:74px}#menu .menu-tip{margin-top:8px}}
+          /* Training screens: keep the back control, remove the lesson label and centered heading. */
+          .screen:not(#welcome):not(#menu) .top> :last-child{display:none!important}
+          .screen:not(#welcome):not(#menu)>h1{display:none!important}
+          @media(max-height:700px){#menu .menu-grid{margin-top:10px}#menu .tile{min-height:112px}#menu .tile img{width:clamp(100px,25vw,138px);height:clamp(100px,25vw,138px)}#menu .menu-tip{margin-top:8px}}
           </style>"""
           if '</head>' not in s: raise SystemExit('Head penutup tidak ditemukan saat memasang CSS menu')
           s=s.replace('</head>',css_menu+'</head>',1)
