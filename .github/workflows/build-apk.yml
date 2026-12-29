@@ -172,6 +172,23 @@ jobs:
                   print(f'{n}: {line[:700]}')
           PY
 
+      - name: Inspect original PERIKSA and writing handlers
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('app/src/main/assets/index.html')
+          s=p.read_text(encoding='utf-8')
+          terms=['PERIKSA','periksa','Hapus','hapus','Berikutnya','check','evaluate','clearCanvas','clear','next']
+          for term in terms:
+              hits=list(re.finditer(re.escape(term),s,re.I))
+              print(f'\\n===== {term}: {len(hits)} matches =====')
+              for m in hits[:8]:
+                  a=max(0,m.start()-260); b=min(len(s),m.end()+620)
+                  print(s[a:b].replace('\\n',' ')[:1000])
+          PY
+
       - name: Validate original app JavaScript without destructive patching
         shell: bash
         run: |
