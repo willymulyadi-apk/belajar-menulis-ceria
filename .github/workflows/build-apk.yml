@@ -78,7 +78,7 @@ jobs:
           import os
           staged=Path(os.environ['RUNNER_TEMP'])/'bmc-replacement-images'
           target=Path('app/src/main/assets')
-          for name in ['angka.png','ayo_mulai.png','home.png','huruf_besar.png','huruf_kecil.png','keluar.png','menulis.png','suara.png','background.jpg']:
+          for name in ['angka.png','ayo_mulai.png','home.png','huruf_besar.png','huruf_kecil.png','keluar.png','menulis.png','suara.png','background.jpg','icon_apk.png']:
               src=staged/name
               if not src.is_file() or src.stat().st_size==0:
                   raise SystemExit(f'File pengganti hilang: {name}')
