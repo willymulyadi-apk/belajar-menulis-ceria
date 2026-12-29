@@ -90,6 +90,11 @@ jobs:
                   im.save(src,format='PNG',optimize=True,compress_level=9)
               print(f'{name}: {src.stat().st_size:,} bytes')
               (target/name).write_bytes(src.read_bytes())
+          # Pramenulis is supplied in the Android source assets and must be present.
+          prewriting_asset=Path('app/src/main/assets/pramenulis.png')
+          if not prewriting_asset.is_file() or prewriting_asset.stat().st_size==0:
+              raise SystemExit('Aset pramenulis.png tidak ditemukan di folder assets')
+          print(f'pramenulis.png: {prewriting_asset.stat().st_size:,} bytes (dipertahankan dari source assets)')
           print('Seluruh gambar pengganti sudah dikompres dan menimpa aset lama.')
           PY
 
@@ -359,7 +364,39 @@ jobs:
           </script>
           """
           if '</body>' not in s: raise SystemExit('Tag body penutup tidak ditemukan')
-          s=s.replace('</body>',addon+'</body>',1)
+          prewriting_script="""<script>
+          (function(){
+            const canvas=document.getElementById('prewritingCanvas');
+            if(!canvas)return;
+            const ctx=canvas.getContext('2d');
+            const guide=document.getElementById('prewritingGuide');
+            const prompt=document.getElementById('prewritingPrompt');
+            const symbol=document.getElementById('prewritingSymbol');
+            const feedback=document.getElementById('prewritingFeedback');
+            const patterns=[
+              {name:'Garis tegak dan mendatar',symbol:'│',prompt:'Ikuti garis lurus dari atas ke bawah',path:'M160 25 L160 195'},
+              {name:'Garis lengkung dan lingkaran',symbol:'◯',prompt:'Ikuti garis lengkung hingga membentuk lingkaran',path:'M160 28 C245 28 270 85 245 145 C220 205 100 205 75 145 C50 85 75 28 160 28'},
+              {name:'Garis silang dan diagonal',symbol:'×',prompt:'Ikuti dua garis miring hingga membentuk silang',path:'M75 35 L245 185 M245 35 L75 185'},
+              {name:'Garis zig-zag dan bergelombang',symbol:'〽',prompt:'Ikuti garis naik turun sampai ujung',path:'M35 165 L85 55 L135 165 L185 55 L235 165 L285 55'},
+              {name:'Garis spiral dan loop',symbol:'◎',prompt:'Ikuti garis berputar dari luar menuju tengah',path:'M160 110 C160 35 275 35 275 110 C275 185 160 205 105 155 C50 105 95 55 145 70 C195 85 195 145 155 150 C125 153 115 120 135 105 C150 95 165 105 160 120'}
+            ];
+            let current=0,drawing=false,last=null;
+            function resize(){const r=canvas.getBoundingClientRect(),d=window.devicePixelRatio||1;canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);ctx.lineWidth=5;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#ed7298';}
+            function loadPattern(){const p=patterns[current];guide.innerHTML='<path d="'+p.path+'"/>';symbol.textContent=p.symbol;prompt.textContent=p.prompt;feedback.textContent='Ayo ikuti garis putus-putusnya!';document.querySelectorAll('#prewritingPatterns button').forEach((b,i)=>b.classList.toggle('active',i===current));}
+            function point(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
+            canvas.addEventListener('pointerdown',e=>{drawing=true;last=point(e);canvas.setPointerCapture(e.pointerId);ctx.beginPath();ctx.moveTo(last.x,last.y);});
+            canvas.addEventListener('pointermove',e=>{if(!drawing)return;const p=point(e);ctx.lineTo(p.x,p.y);ctx.stroke();last=p;});
+            function stop(){drawing=false;last=null;}
+            canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',stop);canvas.addEventListener('lostpointercapture',stop);
+            document.getElementById('prewritingClear').addEventListener('click',()=>{ctx.clearRect(0,0,canvas.width,canvas.height);feedback.textContent='Ayo ikuti garis putus-putusnya!';});
+            function next(){current=(current+1)%patterns.length;ctx.clearRect(0,0,canvas.width,canvas.height);loadPattern();}
+            document.getElementById('prewritingNext').addEventListener('click',next);
+            document.querySelectorAll('#prewritingPatterns button').forEach(b=>b.addEventListener('click',()=>{current=Number(b.dataset.pattern);ctx.clearRect(0,0,canvas.width,canvas.height);loadPattern();}));
+            if('ResizeObserver' in window){new ResizeObserver(resize).observe(canvas);}else{window.addEventListener('resize',resize);}
+            resize();loadPattern();
+          })();
+          </script>"""
+          s=s.replace('</body>',prewriting_script+addon+'</body>',1)
           # Rebuild the activity menu using the uploaded illustrated assets.
           menu_start=s.find('<section id="menu"')
           if menu_start<0: raise SystemExit('Menu section tidak ditemukan')
@@ -382,9 +419,38 @@ jobs:
           for old,new in replacements:
               if menu.count(old)!=1: raise SystemExit('Tombol menu tidak cocok: '+old[:70])
               menu=menu.replace(old,new,1)
+          # Add the Pramenulis activity tile inside the same activity grid.
           grid_close='  </div>\n</section>'
           if menu.count(grid_close)!=1: raise SystemExit('Penutup grid menu tidak ditemukan tepat satu kali')
+          menu=menu.replace(grid_close,'    <button class="tile orange" onclick="showScreen(\'prewriting\')"><img src="pramenulis.png" alt=""><span>Pramenulis</span></button>\n'+grid_close,1)
+          if menu.count(grid_close)!=1: raise SystemExit('Penutup grid menu tidak ditemukan tepat satu kali')
           s=s[:menu_start]+menu+s[menu_end:]
+          # Add a dedicated pre-writing tracing screen with five guided stroke families.
+          if 'id="prewriting"' in s: raise SystemExit('Halaman Pramenulis sudah ada; hentikan agar tidak duplikat')
+          prewriting_section="""<section id="prewriting" class="screen">
+            <div class="top"><button class="home-icon" onclick="showScreen('menu')">← Menu Utama</button></div>
+            <div class="prewriting-panel">
+              <div class="prewriting-symbol" id="prewritingSymbol">│</div>
+              <p class="prewriting-prompt" id="prewritingPrompt">Ikuti garis dari atas ke bawah</p>
+              <div class="prewriting-patterns" id="prewritingPatterns">
+                <button type="button" class="active" data-pattern="0">Tegak</button>
+                <button type="button" data-pattern="1">Lengkung</button>
+                <button type="button" data-pattern="2">Silang</button>
+                <button type="button" data-pattern="3">Zig-zag</button>
+                <button type="button" data-pattern="4">Spiral</button>
+              </div>
+              <div class="prewriting-board">
+                <svg class="prewriting-guide" id="prewritingGuide" viewBox="0 0 320 220" aria-hidden="true"><path d="M160 25 L160 195"/></svg>
+                <canvas id="prewritingCanvas" aria-label="Area latihan pramenulis"></canvas>
+              </div>
+              <div class="prewriting-actions">
+                <button type="button" id="prewritingClear">🧽 Hapus</button>
+                <button type="button" id="prewritingNext">➡️ Berikutnya</button>
+              </div>
+              <p class="prewriting-feedback" id="prewritingFeedback">Ayo ikuti garis putus-putusnya!</p>
+            </div>
+          </section>"""
+          s=s.replace('</body>',prewriting_section+'</body>',1)
           # Add the stylus instruction to every activity screen, excluding Home and Menu Belajar.
           tip='<p class="lesson-stylus-tip">Gunakan stylus (pena sentuh) untuk menulis di layar HP agar lebih nyaman dan rapi.</p>'
           section_pattern=re.compile(r'(<section\b[^>]*>)(.*?)(</section>)',re.S|re.I)
@@ -419,6 +485,22 @@ jobs:
           .screen:not(#welcome):not(#menu) .top> :last-child{display:none!important}
           .screen:not(#welcome):not(#menu) h1,.screen:not(#welcome):not(#menu) h2{display:none!important}
           .lesson-stylus-tip{width:min(92%,480px);margin:10px auto 16px;padding:9px 13px;border-radius:14px;background:rgba(255,255,255,.82);font-size:clamp(12px,3.2vw,15px);line-height:1.4;color:#28405d;text-align:center}
+          #prewriting{justify-content:flex-start!important;align-items:center!important}
+          #prewriting .top{width:100%;justify-content:flex-start!important}
+          .prewriting-panel{width:min(94%,620px);margin:8px auto 0;padding:14px;border-radius:22px;background:rgba(255,255,255,.88);box-shadow:0 8px 0 rgba(80,150,165,.22);text-align:center}
+          .prewriting-symbol{font-size:clamp(46px,12vw,70px);font-weight:800;line-height:1.1;color:#ef6f98}
+          .prewriting-prompt{margin:4px 0 12px;color:#28405d;font-size:clamp(14px,3.8vw,18px)}
+          .prewriting-patterns{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 auto 12px}
+          .prewriting-patterns button,.prewriting-actions button{border:0;border-radius:14px;padding:9px 12px;background:#e8f7fb;color:#28405d;font-weight:700;box-shadow:0 4px 0 #b4d5df}
+          .prewriting-patterns button.active{background:#f7b2ca;box-shadow:0 4px 0 #d77e9d}
+          .prewriting-board{position:relative;width:100%;height:clamp(230px,38vh,360px);border:4px dashed #a8cbd5;border-radius:22px;background:#fff;overflow:hidden;touch-action:none}
+          .prewriting-guide,.prewriting-board canvas{position:absolute;inset:0;width:100%;height:100%}
+          .prewriting-guide{pointer-events:none}
+          .prewriting-guide path{fill:none;stroke:#9cb5bf;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 12}
+          .prewriting-board canvas{touch-action:none}
+          .prewriting-actions{display:flex;justify-content:center;gap:10px;margin:12px auto 4px}
+          .prewriting-feedback{margin:8px 0 0;color:#45866f;font-size:14px}
+          @media(max-height:700px){.prewriting-panel{margin-top:2px;padding:10px}.prewriting-board{height:clamp(190px,32vh,270px)}}
           @media(max-height:700px){#menu .menu-heading{margin-top:10px;margin-bottom:-48px}#menu .menu-heading img{max-height:112px}#menu .menu-grid{margin-top:0;row-gap:0!important}#menu .tile{min-height:clamp(104px,14vh,120px)}#menu .tile img{width:clamp(115px,27vw,145px)!important;height:clamp(115px,27vw,145px)!important}#menu .tile span{font-size:clamp(20px,4.8vw,26px)!important}}
           </style>"""
           if '</head>' not in s: raise SystemExit('Head penutup tidak ditemukan saat memasang CSS menu')
