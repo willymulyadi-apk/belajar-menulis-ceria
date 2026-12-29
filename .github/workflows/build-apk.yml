@@ -77,23 +77,62 @@ jobs:
           print("Original JavaScript syntax is valid. No regex-based source rewriting was performed.")
           PY
 
-      - name: Inspect exact Home source from repository ZIP
+      - name: Apply verified Home revisions
         shell: bash
         run: |
           python3 - <<'PY'
           from pathlib import Path
+          import re, subprocess
           p=Path('app/src/main/assets/index.html')
-          if not p.exists(): raise SystemExit('HTML asset missing')
           s=p.read_text(encoding='utf-8')
-          for term in ('welcome','Belajar','mascot','musicButton','musicOn','startMusic','developer-credit'):
-              print('\\n--- TERM:',term,'---')
-              pos=0; found=0
-              while True:
-                  i=s.find(term,pos)
-                  if i<0 or found>=8: break
-                  print(repr(s[max(0,i-180):min(len(s),i+360)]))
-                  pos=i+len(term); found+=1
-          print('\\nHTML length:',len(s))
+          start=s.find('<section id="welcome"')
+          if start<0: raise SystemExit('Welcome section tidak ditemukan')
+          end=s.find('</section>',start)
+          if end<0: raise SystemExit('Penutup welcome section tidak ditemukan')
+          end += len('</section>')
+          home=s[start:end]
+          old='<div class="top"><strong>🌈 Belajar Ceria</strong>'
+          if home.count(old)!=1: raise SystemExit('Judul atas Home tidak ditemukan tepat satu kali')
+          home=home.replace(old,'<div class="top"><strong>🌈 Belajar Menulis Ceria</strong>',1)
+          heading='<h1>Belajar Menulis Ceria</h1>'
+          if home.count(heading)!=1: raise SystemExit('Judul utama Home tidak ditemukan tepat satu kali')
+          home=home.replace(heading,'<h1 id="homeTitle" contenteditable="true" role="textbox" aria-label="Edit judul aplikasi" spellcheck="false">Belajar Menulis Ceria</h1>',1)
+          home,n_sub=re.subn(r'<p class="sub">.*?</p>','',home,count=1,flags=re.S)
+          if n_sub!=1: raise SystemExit('Kalimat subjudul Home tidak ditemukan')
+          home,n_note=re.subn(r'<p class="note">.*?</p>','',home,count=1,flags=re.S)
+          if n_note!=1: raise SystemExit('Kalimat note Home tidak ditemukan')
+          s=s[:start]+home+s[end:]
+          if 'id="homeTitle"' not in s: raise SystemExit('Judul editable gagal dipasang')
+          if 'bmcHomeTitle' in s: raise SystemExit('Penyimpanan judul tampaknya sudah pernah dipasang')
+          addon="""<script>
+          (function(){
+            const title=document.getElementById('homeTitle');
+            if(title){
+              try{const saved=localStorage.getItem('bmcHomeTitle');if(saved)title.textContent=saved;}catch(e){}
+              title.addEventListener('input',function(){try{localStorage.setItem('bmcHomeTitle',title.textContent.trim());}catch(e){}});
+              title.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();title.blur();}});
+            }
+            function tryStartMusic(){
+              try{
+                if(typeof musicOn!=='undefined' && musicOn && typeof startMusic==='function') startMusic();
+              }catch(e){}
+            }
+            window.addEventListener('load',tryStartMusic);
+            window.addEventListener('pageshow',tryStartMusic);
+            ['pointerdown','touchstart','keydown'].forEach(function(type){
+              document.addEventListener(type,tryStartMusic,{once:true,passive:true});
+            });
+          })();
+          </script>
+          """
+          if '</body>' not in s: raise SystemExit('Tag body penutup tidak ditemukan')
+          s=s.replace('</body>',addon+'</body>',1)
+          p.write_text(s,encoding='utf-8')
+          scripts=re.findall(r'<script[^>]*>(.*?)</script>',s,re.S|re.I)
+          Path('/tmp/bmc-inline.js').write_text('\n'.join(scripts),encoding='utf-8')
+          subprocess.run(['node','--check','/tmp/bmc-inline.js'],check=True)
+          print('Revisi Home berhasil diterapkan dan JavaScript lolos pemeriksaan sintaks.')
+          print('Home title editable/persistent; dua kalimat dihapus; musik auto-start + retry gesture.')
           PY
 
       - name: Find Android Project
