@@ -58,6 +58,24 @@ jobs:
           test -f "BelajarMenulisCeria_Android_Source.zip"
           unzip -o "BelajarMenulisCeria_Android_Source.zip" -d .
 
+      - name: Inspect original image references
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('app/src/main/assets/index.html')
+          s=p.read_text(encoding='utf-8')
+          refs=sorted(set(re.findall(r'''(?:src|href)=["']([^"']+\.(?:png|jpe?g|webp|gif))["']''',s,re.I)))
+          refs += sorted(set(re.findall(r'''url\(["']?([^"')]+\.(?:png|jpe?g|webp|gif))["']?\)''',s,re.I)))
+          print('ORIGINAL IMAGE REFERENCES:')
+          for x in sorted(set(refs)): print(x)
+          print('IMAGE FILES IN SOURCE ASSETS:')
+          for x in sorted(Path('app/src/main/assets').glob('*')):
+              if x.suffix.lower() in ('.png','.jpg','.jpeg','.webp','.gif'):
+                  print(x.name, x.stat().st_size)
+          PY
+
       - name: Validate original app JavaScript without destructive patching
         shell: bash
         run: |
