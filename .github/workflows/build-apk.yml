@@ -336,7 +336,7 @@ jobs:
           section_pattern=re.compile(r'(<section\b[^>]*>)(.*?)(</section>)',re.S|re.I)
           def add_lesson_tip(match):
               opening,body,closing=match.groups()
-              if re.search(r'\bid=["\\'](?:welcome|menu)["\\']',opening,re.I):
+              if 'id="welcome"' in opening or 'id="menu"' in opening:
                   return match.group(0)
               if 'screen' not in opening or 'lesson-stylus-tip' in body:
                   return match.group(0)
