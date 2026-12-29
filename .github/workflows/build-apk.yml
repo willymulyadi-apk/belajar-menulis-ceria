@@ -283,6 +283,7 @@ jobs:
             }else{
               const backgroundAudio=new Audio('Bouncy%20ABCs.mp3');
               backgroundAudio.loop=true;
+              audioElements.push(backgroundAudio);
               window.startMusic=function(){
                 const result=backgroundAudio.play();
                 if(result&&result.catch)result.catch(function(){});
