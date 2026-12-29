@@ -96,11 +96,24 @@ jobs:
           home=home.replace(old,'<div class="top"><strong>🌈 Belajar Menulis Ceria</strong>',1)
           heading='<h1>Belajar Menulis Ceria</h1>'
           if home.count(heading)!=1: raise SystemExit('Judul utama Home tidak ditemukan tepat satu kali')
-          home=home.replace(heading,'<h1 id="homeTitle" contenteditable="true" role="textbox" aria-label="Edit judul aplikasi" spellcheck="false">Belajar Menulis Ceria</h1>',1)
+          home=home.replace(heading,'<h1 id="homeTitle" contenteditable="true" role="textbox" aria-label="Edit nama" spellcheck="false">Tulis Namamu Disini</h1>',1)
+          image_pattern=r'(<img class="mascot" id="homeMascot"[^>]*>)\\s*(<button class="small" type="button" onclick="document.getElementById\\(\\'homeImageInput\\'\\)\\.click\\(\\)">.*?</button>)\\s*(<input id="homeImageInput"[^>]*>)'
+          image_replacement=r'<div class="home-image-wrap">\\1<button class="home-image-edit" type="button" aria-label="Ganti gambar" title="Ganti gambar" onclick="document.getElementById(\'homeImageInput\').click()">✎</button></div>\\3'
+          home,n_image=re.subn(image_pattern,image_replacement,home,count=1,flags=re.S)
+          if n_image!=1: raise SystemExit('Tombol Ganti Gambar / gambar utama tidak cocok untuk diubah menjadi ikon pensil')
           home,n_sub=re.subn(r'<p class="sub">.*?</p>','',home,count=1,flags=re.S)
           if n_sub!=1: raise SystemExit('Kalimat subjudul Home tidak ditemukan')
           home,n_note=re.subn(r'<p class="note">.*?</p>','',home,count=1,flags=re.S)
           if n_note!=1: raise SystemExit('Kalimat note Home tidak ditemukan')
+          css="""<style>
+          .home-image-wrap{position:relative;width:min(72vw,270px);margin:8px auto}
+          .home-image-wrap .mascot{display:block;width:100%;height:auto;margin:0}
+          .home-image-edit{position:absolute;right:5px;bottom:5px;width:38px;height:38px;border:2px solid #fff;border-radius:50%;background:#fff0f5;color:#8c3657;box-shadow:0 3px 8px #28405d55;font-size:22px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;padding:0}
+          #homeTitle{min-width:220px;max-width:90%;padding:4px 8px;border-radius:10px;outline-offset:3px}
+          #homeTitle:focus{outline:2px dashed #55a9d6}
+          </style>"""
+          if '</head>' not in s: raise SystemExit('Tag head penutup tidak ditemukan')
+          s=s.replace('</head>',css+'</head>',1)
           s=s[:start]+home+s[end:]
           if 'id="homeTitle"' not in s: raise SystemExit('Judul editable gagal dipasang')
           if 'bmcHomeTitle' in s: raise SystemExit('Penyimpanan judul tampaknya sudah pernah dipasang')
@@ -108,7 +121,7 @@ jobs:
           (function(){
             const title=document.getElementById('homeTitle');
             if(title){
-              try{const saved=localStorage.getItem('bmcHomeTitle');if(saved)title.textContent=saved;}catch(e){}
+              try{const saved=localStorage.getItem('bmcHomeTitle');if(saved && saved!=='Belajar Menulis Ceria')title.textContent=saved;}catch(e){}
               title.addEventListener('input',function(){try{localStorage.setItem('bmcHomeTitle',title.textContent.trim());}catch(e){}});
               title.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();title.blur();}});
             }
