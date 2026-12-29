@@ -308,8 +308,9 @@ jobs:
           for old,new in replacements:
               if menu.count(old)!=1: raise SystemExit('Tombol menu tidak cocok: '+old[:70])
               menu=menu.replace(old,new,1)
-          if menu.count('</div>')<1: raise SystemExit('Grid menu tidak valid')
-          menu=menu.replace('</div>','</div><p class="menu-tip"><strong>Tips:</strong> Gunakan stylus (pena sentuh) atau jari untuk menulis di layar HP agar lebih nyaman dan rapi.</p>',1)
+          grid_close='  </div>\\n</section>'
+          if menu.count(grid_close)!=1: raise SystemExit('Penutup grid menu tidak ditemukan tepat satu kali')
+          menu=menu.replace(grid_close,'  </div>\\n  <p class="menu-tip"><strong>Tips:</strong> Gunakan stylus (pena sentuh) atau jari untuk menulis di layar HP agar lebih nyaman dan rapi.</p>\\n</section>',1)
           s=s[:menu_start]+menu+s[menu_end:]
           css_menu="""<style>
           body{background:#dff4f7 url('background.jpg') center center/cover fixed no-repeat}
@@ -371,19 +372,19 @@ jobs:
       - name: Package revised source
         shell: bash
         run: |
-          zip -qr BelajarMenulisCeria_Source_1.9.1.zip "$PROJECT_DIR"
+          zip -qr BelajarMenulisCeria_Source_1.9.2.zip "$PROJECT_DIR"
 
       - name: Rename APK
         shell: bash
         run: |
           APK_PATH="$PROJECT_DIR/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK_PATH"
-          cp "$APK_PATH" BMC-1.9.1.apk
+          cp "$APK_PATH" BMC-1.9.2.apk
 
       - name: Upload APK and revised source
         uses: actions/upload-artifact@v4
         with:
-          name: BelajarMenulisCeria-1.9.1
+          name: BelajarMenulisCeria-1.9.2
           path: |
             BMC-1.9.0.apk
             BelajarMenulisCeria_Source_1.9.0.zip
