@@ -219,6 +219,7 @@ jobs:
               if title_match:
                   home=home[:title_match.start()]+'<h1 id="homeTitle" contenteditable="true" role="textbox" aria-label="Edit nama" spellcheck="false">Tulis Namamu Disini</h1>'+home[title_match.end():]
               else:
+                  print('DEBUG HOME SECTION FOR HEADING:',repr(home[:7000]))
                   raise SystemExit('Elemen judul pada Home tidak ditemukan')
           image_pattern=r"""(<img class="mascot" id="homeMascot"[^>]*>)\s*<button class="small"[^>]*>.*?</button>\s*(<input id="homeImageInput"[^>]*>)"""
           image_replacement=r"""<div class="home-image-wrap">\1<button class="home-image-edit" type="button" aria-label="Ganti gambar" title="Ganti gambar" onclick="document.getElementById('homeImageInput').click()">✎</button></div>\2"""
