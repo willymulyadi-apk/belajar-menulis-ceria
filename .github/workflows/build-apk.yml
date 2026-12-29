@@ -381,14 +381,14 @@ jobs:
               {name:'Garis spiral dan loop',symbol:'◎',prompt:'Ikuti garis berputar dari luar menuju tengah',path:'M160 110 C160 35 275 35 275 110 C275 185 160 205 105 155 C50 105 95 55 145 70 C195 85 195 145 155 150 C125 153 115 120 135 105 C150 95 165 105 160 120'}
             ];
             let current=0,drawing=false,last=null;
-            function resize(){const r=canvas.getBoundingClientRect(),d=window.devicePixelRatio||1;canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);ctx.lineWidth=5;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#ed7298';}
+            function resize(){const r=canvas.getBoundingClientRect(),d=window.devicePixelRatio||1;if(!r.width||!r.height)return;const w=Math.round(r.width*d),h=Math.round(r.height*d);if(canvas.width!==w||canvas.height!==h){const old=document.createElement('canvas');old.width=canvas.width;old.height=canvas.height;try{old.getContext('2d').drawImage(canvas,0,0);canvas.width=w;canvas.height=h;ctx.setTransform(d,0,0,d,0,0);ctx.drawImage(old,0,0,old.width/d,old.height/d,0,0,r.width,r.height);}catch(e){canvas.width=w;canvas.height=h;ctx.setTransform(d,0,0,d,0,0);}}else{ctx.setTransform(d,0,0,d,0,0);}ctx.lineWidth=5;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#ed7298';}
             function loadPattern(){const p=patterns[current];guide.innerHTML='<path d="'+p.path+'"/>';symbol.textContent=p.symbol;prompt.textContent=p.prompt;feedback.textContent='Ayo ikuti garis putus-putusnya!';document.querySelectorAll('#prewritingPatterns button').forEach((b,i)=>b.classList.toggle('active',i===current));}
             function point(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
-            canvas.addEventListener('pointerdown',e=>{drawing=true;last=point(e);canvas.setPointerCapture(e.pointerId);ctx.beginPath();ctx.moveTo(last.x,last.y);});
-            canvas.addEventListener('pointermove',e=>{if(!drawing)return;const p=point(e);ctx.lineTo(p.x,p.y);ctx.stroke();last=p;});
+            canvas.addEventListener('pointerdown',e=>{e.preventDefault();drawing=true;last=point(e);if(canvas.setPointerCapture)canvas.setPointerCapture(e.pointerId);ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(last.x+.1,last.y+.1);ctx.stroke();},{passive:false});
+            canvas.addEventListener('pointermove',e=>{if(!drawing)return;e.preventDefault();const p=point(e);ctx.lineTo(p.x,p.y);ctx.stroke();last=p;},{passive:false});
             function stop(){drawing=false;last=null;}
             canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',stop);canvas.addEventListener('lostpointercapture',stop);
-            document.getElementById('prewritingClear').addEventListener('click',()=>{ctx.clearRect(0,0,canvas.width,canvas.height);feedback.textContent='Ayo ikuti garis putus-putusnya!';});
+            document.getElementById('prewritingClear').addEventListener('click',()=>{drawing=false;ctx.clearRect(0,0,canvas.width,canvas.height);feedback.textContent='Ayo ikuti garis putus-putusnya!';});
             function next(){current=(current+1)%patterns.length;ctx.clearRect(0,0,canvas.width,canvas.height);loadPattern();}
             document.getElementById('prewritingNext').addEventListener('click',next);
             document.querySelectorAll('#prewritingPatterns button').forEach(b=>b.addEventListener('click',()=>{current=Number(b.dataset.pattern);ctx.clearRect(0,0,canvas.width,canvas.height);loadPattern();}));
@@ -501,7 +501,30 @@ jobs:
           .prewriting-actions{display:flex;justify-content:center;gap:10px;margin:12px auto 4px}
           .prewriting-feedback{margin:8px 0 0;color:#45866f;font-size:14px}
           @media(max-height:700px){.prewriting-panel{margin-top:2px;padding:10px}.prewriting-board{height:clamp(190px,32vh,270px)}}
-          @media(max-height:700px){#menu .menu-heading{margin-top:10px;margin-bottom:-48px}#menu .menu-heading img{max-height:112px}#menu .menu-grid{margin-top:0;row-gap:0!important}#menu .tile{min-height:clamp(104px,14vh,120px)}#menu .tile img{width:clamp(115px,27vw,145px)!important;height:clamp(115px,27vw,145px)!important}#menu .tile span{font-size:clamp(20px,4.8vw,26px)!important}}
+          /* Five activity tiles arranged like the five pips on a die. */
+          #menu .menu-grid{width:min(96%,510px)!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:repeat(3,min-content)!important;justify-items:center;align-items:center;column-gap:0!important;row-gap:0!important;margin:0 auto!important}
+          #menu .menu-grid>.tile{width:100%;grid-column:auto;grid-row:auto;min-height:clamp(118px,17vh,150px);padding:0;margin:0}
+          #menu .menu-grid>.tile:nth-child(1){grid-column:1;grid-row:1}
+          #menu .menu-grid>.tile:nth-child(2){grid-column:3;grid-row:1}
+          #menu .menu-grid>.tile:nth-child(3){grid-column:1;grid-row:3}
+          #menu .menu-grid>.tile:nth-child(4){grid-column:3;grid-row:3}
+          #menu .menu-grid>.tile:nth-child(5){grid-column:2;grid-row:2}
+          #menu .menu-grid>.tile img{width:clamp(120px,30vw,158px)!important;height:clamp(120px,30vw,158px)!important}
+          #menu .menu-grid>.tile span{font-size:clamp(18px,4.6vw,25px)!important;line-height:1.08}
+          /* The shared training-page rule hid the only back button on Pramenulis; restore it. */
+          #prewriting .top>button{display:flex!important;visibility:visible!important;pointer-events:auto!important;position:relative;z-index:20}
+          #prewriting .prewriting-patterns,#prewriting .prewriting-actions{position:relative;z-index:5}
+          #prewriting .prewriting-board{isolation:isolate}
+          #prewriting .prewriting-board canvas{z-index:2;display:block;pointer-events:auto}
+          #prewriting .prewriting-guide{z-index:1;pointer-events:none}
+          @media(max-height:700px){
+            #menu .menu-heading{margin-top:8px;margin-bottom:-38px}
+            #menu .menu-heading img{max-height:108px}
+            #menu .menu-grid{grid-template-rows:repeat(3,min-content)!important}
+            #menu .menu-grid>.tile{min-height:clamp(105px,14vh,126px)}
+            #menu .menu-grid>.tile img{width:clamp(108px,26vw,136px)!important;height:clamp(108px,26vw,136px)!important}
+          }
+          @media(max-width:390px){#menu .menu-grid>.tile span{font-size:clamp(16px,4.3vw,21px)!important}}
           </style>"""
           if '</head>' not in s: raise SystemExit('Head penutup tidak ditemukan saat memasang CSS menu')
           s=s.replace('</head>',css_menu+'</head>',1)
