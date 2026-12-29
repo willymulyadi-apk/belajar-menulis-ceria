@@ -203,6 +203,14 @@ jobs:
           old='<div class="top"><strong>🌈 Belajar Ceria</strong>'
           if home.count(old)!=1: raise SystemExit('Judul atas Home tidak ditemukan tepat satu kali')
           home=home.replace(old,'<div class="top"><strong>🌈 Belajar Menulis Ceria</strong>',1)
+          old_exit='<button class="home-icon" onclick="exitApp()"> Keluar</button>'
+          new_exit='<button class="home-icon exit-image-btn" onclick="exitApp()" aria-label="Keluar"><img src="keluar.png" alt="Keluar"></button>'
+          if home.count(old_exit)!=1: raise SystemExit('Tombol Keluar lama tidak ditemukan tepat satu kali')
+          home=home.replace(old_exit,new_exit,1)
+          old_start='<button class="main-btn" onclick="startLearning()">🚀 MULAI BELAJAR</button>'
+          new_start='<button class="main-btn start-image-btn" onclick="startLearning()" aria-label="Ayo Mulai"><img src="ayo_mulai.png" alt="Ayo Mulai"></button><p class="home-tip">Gunakan stylus (pena sentuh) untuk menulis di layar HP agar lebih nyaman dan rapi.</p>'
+          if home.count(old_start)!=1: raise SystemExit('Tombol Mulai Belajar lama tidak ditemukan tepat satu kali')
+          home=home.replace(old_start,new_start,1)
           heading='<h1>Belajar Menulis Ceria</h1>'
           if home.count(heading)!=1: raise SystemExit('Judul utama Home tidak ditemukan tepat satu kali')
           home=home.replace(heading,'<h1 id="homeTitle" contenteditable="true" role="textbox" aria-label="Edit nama" spellcheck="false">Tulis Namamu Disini</h1>',1)
@@ -221,6 +229,14 @@ jobs:
           #homeTitle{min-width:220px;max-width:90%;padding:4px 8px;border-radius:10px;outline-offset:3px}
           #homeTitle:focus{outline:2px dashed #55a9d6}
           .developer-credit{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);margin:0;z-index:5;white-space:nowrap}
+          body,button,input{font-family:"Comic Sans MS","Comic Neue","Chalkboard SE",cursive}
+          #homeTitle{font-family:"Comic Sans MS","Comic Neue","Chalkboard SE",cursive;font-weight:900;letter-spacing:.2px}
+          .exit-image-btn{width:106px;height:76px;padding:0;background:transparent;box-shadow:none;border-radius:0;display:flex;align-items:center;justify-content:center}
+          .exit-image-btn img{width:100%;height:100%;object-fit:contain}
+          .start-image-btn{display:flex;align-items:center;justify-content:center;width:min(88vw,390px);min-height:0;height:auto;margin:24px auto 0;padding:0;background:transparent;box-shadow:none;border-radius:0}
+          .start-image-btn img{display:block;width:100%;height:auto;object-fit:contain}
+          .home-tip{width:min(90%,390px);margin:8px auto 0;padding:9px 13px;border-radius:15px;background:rgba(255,255,255,.78);color:#28405d;font-size:clamp(12px,3.3vw,15px);line-height:1.4;text-align:center}
+          #menu, #menu button, #menu h1{font-family:"Comic Sans MS","Comic Neue","Chalkboard SE",cursive}
           </style>"""
           # Replace the Home section using offsets from the unchanged source first.
           s=s[:start]+home+s[end:]
@@ -374,11 +390,11 @@ jobs:
         run: |
           APK_PATH="$PROJECT_DIR/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK_PATH"
-          cp "$APK_PATH" BMC-1.9.2.apk
+          cp "$APK_PATH" BMC-1.9.3.apk
 
       - name: Upload APK only
         uses: actions/upload-artifact@v4
         with:
-          name: BelajarMenulisCeria-1.9.2
+          name: BelajarMenulisCeria-1.9.3
           path: BMC-1.9.2.apk
           if-no-files-found: error
