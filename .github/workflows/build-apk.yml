@@ -203,14 +203,14 @@ jobs:
           old='<div class="top"><strong>🌈 Belajar Ceria</strong>'
           if home.count(old)!=1: raise SystemExit('Judul atas Home tidak ditemukan tepat satu kali')
           home=home.replace(old,'<div class="top"><strong>🌈 Belajar Menulis Ceria</strong>',1)
-          old_exit='<button class="home-icon" onclick="exitApp()"> Keluar</button>'
-          new_exit='<button class="home-icon exit-image-btn" onclick="exitApp()" aria-label="Keluar"><img src="keluar.png" alt="Keluar"></button>'
-          if home.count(old_exit)!=1: raise SystemExit('Tombol Keluar lama tidak ditemukan tepat satu kali')
-          home=home.replace(old_exit,new_exit,1)
-          old_start='<button class="main-btn" onclick="startLearning()">🚀 MULAI BELAJAR</button>'
-          new_start='<button class="main-btn start-image-btn" onclick="startLearning()" aria-label="Ayo Mulai"><img src="ayo_mulai.png" alt="Ayo Mulai"></button><p class="home-tip">Gunakan stylus (pena sentuh) untuk menulis di layar HP agar lebih nyaman dan rapi.</p>'
-          if home.count(old_start)!=1: raise SystemExit('Tombol Mulai Belajar lama tidak ditemukan tepat satu kali')
-          home=home.replace(old_start,new_start,1)
+          exit_match=re.search(r'<button\\b(?=[^>]*onclick="([^"]*)")[^>]*>.*?Keluar.*?</button>',home,re.S|re.I)
+          if not exit_match: raise SystemExit('Tombol Keluar tidak ditemukan')
+          exit_html='<button class="home-icon exit-image-btn" onclick="'+exit_match.group(1)+'" aria-label="Keluar"><img src="keluar.png" alt="Keluar"></button>'
+          home=home[:exit_match.start()]+exit_html+home[exit_match.end():]
+          start_match=re.search(r'<button\\b(?=[^>]*onclick="([^"]*)")[^>]*>.*?MULAI BELAJAR.*?</button>',home,re.S|re.I)
+          if not start_match: raise SystemExit('Tombol Mulai Belajar tidak ditemukan')
+          start_html='<button class="main-btn start-image-btn" onclick="'+start_match.group(1)+'" aria-label="Ayo Mulai"><img src="ayo_mulai.png" alt="Ayo Mulai"></button><p class="home-tip">Gunakan stylus (pena sentuh) untuk menulis di layar HP agar lebih nyaman dan rapi.</p>'
+          home=home[:start_match.start()]+start_html+home[start_match.end():]
           heading='<h1>Belajar Menulis Ceria</h1>'
           if home.count(heading)!=1: raise SystemExit('Judul utama Home tidak ditemukan tepat satu kali')
           home=home.replace(heading,'<h1 id="homeTitle" contenteditable="true" role="textbox" aria-label="Edit nama" spellcheck="false">Tulis Namamu Disini</h1>',1)
@@ -390,11 +390,11 @@ jobs:
         run: |
           APK_PATH="$PROJECT_DIR/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK_PATH"
-          cp "$APK_PATH" BMC-1.9.3.apk
+          cp "$APK_PATH" BMC-1.9.4.apk
 
       - name: Upload APK only
         uses: actions/upload-artifact@v4
         with:
-          name: BelajarMenulisCeria-1.9.3
+          name: BelajarMenulisCeria-1.9.4
           path: BMC-1.9.3.apk
           if-no-files-found: error
