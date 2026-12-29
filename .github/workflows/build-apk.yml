@@ -382,7 +382,26 @@ jobs:
             ];
             let current=0,drawing=false,last=null;
             function resize(){const r=canvas.getBoundingClientRect(),d=window.devicePixelRatio||1;if(!r.width||!r.height)return;const w=Math.round(r.width*d),h=Math.round(r.height*d);if(canvas.width!==w||canvas.height!==h){const old=document.createElement('canvas');old.width=canvas.width;old.height=canvas.height;try{old.getContext('2d').drawImage(canvas,0,0);canvas.width=w;canvas.height=h;ctx.setTransform(d,0,0,d,0,0);ctx.drawImage(old,0,0,old.width/d,old.height/d,0,0,r.width,r.height);}catch(e){canvas.width=w;canvas.height=h;ctx.setTransform(d,0,0,d,0,0);}}else{ctx.setTransform(d,0,0,d,0,0);}ctx.lineWidth=5;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#ed7298';}
-            function loadPattern(){const p=patterns[current];guide.innerHTML='<path d="'+p.path+'"/>';symbol.textContent=p.symbol;prompt.textContent=p.prompt;feedback.textContent='Ayo ikuti garis putus-putusnya!';document.querySelectorAll('#prewritingPatterns button').forEach((b,i)=>b.classList.toggle('active',i===current));}
+            function loadPattern(){
+              const p=patterns[current];
+              guide.innerHTML='<path class="prewriting-dot-path" d="'+p.path+'"/>';
+              const guidePath=guide.querySelector('path');
+              if(guidePath){
+                const length=guidePath.getTotalLength();
+                const spacing=15;
+                const count=Math.max(2,Math.floor(length/spacing));
+                let dots='';
+                for(let i=0;i<=count;i++){
+                  const pt=guidePath.getPointAtLength(length*i/count);
+                  dots+='<circle cx="'+pt.x.toFixed(1)+'" cy="'+pt.y.toFixed(1)+'" r="3.1" class="prewriting-guide-dot"/>';
+                }
+                guide.insertAdjacentHTML('beforeend',dots);
+              }
+              symbol.textContent=p.symbol;
+              prompt.textContent=p.prompt;
+              feedback.textContent='Ayo ikuti titik-titiknya dari awal sampai akhir!';
+              document.querySelectorAll('#prewritingPatterns button').forEach((b,i)=>b.classList.toggle('active',i===current));
+            }
             function point(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
             canvas.addEventListener('pointerdown',e=>{e.preventDefault();drawing=true;last=point(e);if(canvas.setPointerCapture)canvas.setPointerCapture(e.pointerId);ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(last.x+.1,last.y+.1);ctx.stroke();},{passive:false});
             canvas.addEventListener('pointermove',e=>{if(!drawing)return;e.preventDefault();const p=point(e);ctx.lineTo(p.x,p.y);ctx.stroke();last=p;},{passive:false});
@@ -496,7 +515,8 @@ jobs:
           .prewriting-board{position:relative;width:100%;height:clamp(230px,38vh,360px);border:4px dashed #a8cbd5;border-radius:22px;background:#fff;overflow:hidden;touch-action:none}
           .prewriting-guide,.prewriting-board canvas{position:absolute;inset:0;width:100%;height:100%}
           .prewriting-guide{pointer-events:none}
-          .prewriting-guide path{fill:none;stroke:#9cb5bf;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 12}
+          .prewriting-guide path{fill:none;stroke:#9cb5bf;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 12;opacity:.28}
+          .prewriting-guide .prewriting-guide-dot{fill:#8faab5;stroke:#fff;stroke-width:1.2;opacity:.95}
           .prewriting-board canvas{touch-action:none}
           .prewriting-actions{display:flex;justify-content:center;gap:10px;margin:12px auto 4px}
           .prewriting-feedback{margin:8px 0 0;color:#45866f;font-size:14px}
