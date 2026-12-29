@@ -341,15 +341,17 @@ jobs:
           #menu>h1{margin:20px 0 10px}
           #menu .menu-grid{margin:clamp(18px,5vh,46px) auto 0;gap:12px;max-width:480px}
           #menu .tile{min-height:clamp(135px,22vh,180px);padding:8px 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;text-shadow:0 1px 2px #fff}
-          #menu .tile img{width:clamp(112px,29vw,158px);height:clamp(112px,29vw,158px);object-fit:contain;display:block}
-          #menu .tile span{font-size:clamp(14px,3.6vw,17px);font-weight:600;margin:0}
+          #menu .tile img{width:clamp(145px,35vw,190px)!important;height:clamp(145px,35vw,190px)!important;object-fit:contain;display:block}
+          #menu .tile span{font-size:clamp(18px,4.2vw,24px)!important;font-weight:600!important;line-height:1.15;margin:0}
+          #menu>h1,#menu h1{text-shadow:none!important;filter:none!important;box-shadow:none!important}
+          .screen:not(#welcome):not(#menu) h1,.screen:not(#welcome):not(#menu) h2{display:none!important}
           #menu .menu-top .home-icon{background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding:4px 8px}
           #menu .menu-top .home-icon img{width:48px;height:48px}
           #menu .menu-tip{width:min(100%,480px);margin:clamp(12px,3vh,24px) auto 0;padding:10px 13px;border-radius:14px;background:rgba(255,255,255,.78);font-size:clamp(12px,3.2vw,15px);line-height:1.45;color:#28405d}
           /* Training screens: keep the back control, remove the lesson label and centered heading. */
           .screen:not(#welcome):not(#menu) .top> :last-child{display:none!important}
-          .screen:not(#welcome):not(#menu)>h1{display:none!important}
-          @media(max-height:700px){#menu .menu-grid{margin-top:10px}#menu .tile{min-height:112px}#menu .tile img{width:clamp(100px,25vw,138px);height:clamp(100px,25vw,138px)}#menu .menu-tip{margin-top:8px}}
+          .screen:not(#welcome):not(#menu) h1,.screen:not(#welcome):not(#menu) h2{display:none!important}
+          @media(max-height:700px){#menu .menu-grid{margin-top:10px}#menu .tile{min-height:112px}#menu .tile img{width:clamp(130px,31vw,165px)!important;height:clamp(130px,31vw,165px)!important}#menu .menu-tip{margin-top:8px}}
           </style>"""
           if '</head>' not in s: raise SystemExit('Head penutup tidak ditemukan saat memasang CSS menu')
           s=s.replace('</head>',css_menu+'</head>',1)
