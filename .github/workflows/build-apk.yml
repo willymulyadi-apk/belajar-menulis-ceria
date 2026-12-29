@@ -211,7 +211,7 @@ jobs:
           if not start_match: raise SystemExit('Tombol Mulai Belajar tidak ditemukan')
           start_html='<button class="main-btn start-image-btn" onclick="'+start_match.group(1)+'" aria-label="Ayo Mulai"><img src="ayo_mulai.png" alt="Ayo Mulai"></button><p class="home-tip">Gunakan stylus (pena sentuh) untuk menulis di layar HP agar lebih nyaman dan rapi.</p>'
           home=home[:start_match.start()]+start_html+home[start_match.end():]
-          heading_match=re.search(r'<h1\\b[^>]*>.*?</h1>',home,re.S|re.I)
+          heading_match=re.search(r'<h1\b[^>]*>.*?</h1>',home,re.S|re.I)
           if not heading_match: raise SystemExit('Judul utama Home tidak ditemukan')
           home=home[:heading_match.start()]+'<h1 id="homeTitle" contenteditable="true" role="textbox" aria-label="Edit nama" spellcheck="false">Tulis Namamu Disini</h1>'+home[heading_match.end():]
           image_pattern=r"""(<img class="mascot" id="homeMascot"[^>]*>)\s*<button class="small"[^>]*>.*?</button>\s*(<input id="homeImageInput"[^>]*>)"""
