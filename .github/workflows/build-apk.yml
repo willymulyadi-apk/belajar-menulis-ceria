@@ -78,7 +78,7 @@ jobs:
           html = re.sub(r'<section id="donate" class="screen">.*?</section>\s*', '', html, flags=re.S)
           html = re.sub(r'function downloadQris\(\)\{.*?\}\s*', '', html, flags=re.S)
           # The old downloadQris function contains nested braces; remove any orphaned tail left by the legacy regex.
-          html = re.sub(r"else\\{const a=document\\.createElement\\('a'\\);a\\.href='qris-arkana\\.jpg';a\\.download='QRIS-ArkaNa-Service\\.jpg';a\\.click\\(\\);\\}\\}\\s*,190\\);\\}catch\\(e\\)\\{\\}\\}", '', html, flags=re.S)
+          html = re.sub(r"else\{const a=document\.createElement\('a'\);a\.href='qris-arkana\.jpg';a\.download='QRIS-ArkaNa-Service\.jpg';a\.click\(\);\}\}\s*,190\);\}catch\(e\)\{\}\}", '', html, flags=re.S)
 
           # Home image replacement control.
           old_img = '<img class="mascot" src="children-writing.png" alt="Anak laki-laki dan perempuan sedang belajar menulis"><h1>Belajar Menulis Ceria</h1><p class="sub">Ayo belajar sambil bermain!</p>'
@@ -169,7 +169,7 @@ jobs:
           html_path.write_text(html, encoding="utf-8")
           # Validate inline JavaScript before building; a successful Android compile alone is not enough.
           scripts = re.findall(r'<script>(.*?)</script>', html, flags=re.S)
-          Path("/tmp/bmc-inline.js").write_text("\\n".join(scripts), encoding="utf-8")
+          Path("/tmp/bmc-inline.js").write_text("\n".join(scripts), encoding="utf-8")
           import subprocess
           subprocess.run(["node", "--check", "/tmp/bmc-inline.js"], check=True)
 
