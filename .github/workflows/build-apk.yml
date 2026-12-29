@@ -362,19 +362,19 @@ jobs:
                 syncMusicButton();
               }catch(e){}
             }
-            // Clear every visible check-result message after the Hapus handler resets the writing area.
+            // Reset feedback text without hiding the result elements; hidden feedback cannot reappear after PERIKSA.
             function clearCheckFeedback(){
-              const phrases=['Bagus sudah mencoba','Ayo ikuti titik-titiknya lagi','Tulis huruf atau angka, lalu tekan PERIKSA','Hebat! Kamu sudah mengikuti bentuk huruf atau angka','Kamu sudah mengikuti bentuk huruf atau angka'];
-              document.querySelectorAll('body *').forEach(function(node){
-                if(!node.textContent || !phrases.some(function(p){return node.textContent.includes(p);})) return;
-                const hasMatchingChild=Array.from(node.children).some(function(child){
-                  return child.textContent && phrases.some(function(p){return child.textContent.includes(p);});
-                });
-                if(!hasMatchingChild){
-                  node.textContent='';
-                  node.style.display='none';
-                  node.setAttribute('aria-hidden','true');
-                }
+              const defaults={
+                checkResult:'Tulis huruf atau angka, lalu tekan PERIKSA.',
+                wordCheckResult:'Tulis kata mengikuti pola, lalu tekan PERIKSA.'
+              };
+              Object.keys(defaults).forEach(function(id){
+                const node=document.getElementById(id);
+                if(!node)return;
+                node.textContent=defaults[id];
+                node.style.removeProperty('display');
+                node.style.color='';
+                node.removeAttribute('aria-hidden');
               });
             }
             document.addEventListener('click',function(event){
