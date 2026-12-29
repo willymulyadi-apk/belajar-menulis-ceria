@@ -52,11 +52,46 @@ jobs:
           "$SDKMANAGER" --sdk_root="$ANDROID_HOME" \
             "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
+      - name: Stage uploaded replacement images
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/bmc-replacement-images"
+          for f in background.jpg angka.png ayo_mulai.png home.png huruf_besar.png huruf_kecil.png keluar.png menulis.png suara.png; do
+            test -s "app/src/main/assets/$f" || { echo "Aset pengganti tidak ditemukan: $f"; exit 1; }
+            cp "app/src/main/assets/$f" "$RUNNER_TEMP/bmc-replacement-images/$f"
+          done
+          echo "Sembilan gambar pengganti berhasil disiapkan."
+
       - name: Extract Android Source
         shell: bash
         run: |
           test -f "BelajarMenulisCeria_Android_Source.zip"
           unzip -o "BelajarMenulisCeria_Android_Source.zip" -d .
+
+      - name: Compress and overlay replacement images
+        shell: bash
+        run: |
+          python3 -m pip install --quiet Pillow
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          import os
+          staged=Path(os.environ['RUNNER_TEMP'])/'bmc-replacement-images'
+          target=Path('app/src/main/assets')
+          for name in ['angka.png','ayo_mulai.png','home.png','huruf_besar.png','huruf_kecil.png','keluar.png','menulis.png','suara.png','background.jpg']:
+              src=staged/name
+              if not src.is_file() or src.stat().st_size==0:
+                  raise SystemExit(f'File pengganti hilang: {name}')
+              im=Image.open(src)
+              im.load()
+              if name.lower().endswith('.jpg'):
+                  im.convert('RGB').save(src,format='JPEG',quality=86,optimize=True,progressive=True)
+              else:
+                  im.save(src,format='PNG',optimize=True,compress_level=9)
+              print(f'{name}: {src.stat().st_size:,} bytes')
+              (target/name).write_bytes(src.read_bytes())
+          print('Seluruh gambar pengganti sudah dikompres dan menimpa aset lama.')
+          PY
 
       - name: Inspect original image references
         shell: bash
