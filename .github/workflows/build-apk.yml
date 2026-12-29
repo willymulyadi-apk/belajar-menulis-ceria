@@ -127,9 +127,36 @@ jobs:
           s=s.replace('🚪','')
           if '🚪' in s: raise SystemExit('Ikon pintu masih tertinggal')
           if 'bmcHomeTitle' in s: raise SystemExit('Penyimpanan judul tampaknya sudah pernah dipasang')
+          # Use the user-uploaded soundtrack stored in the repository's Android assets folder.
+          music_file=Path('app/src/main/assets/Bouncy ABCs.mp3')
+          if not music_file.is_file() or music_file.stat().st_size < 100000:
+              raise SystemExit('File Bouncy ABCs.mp3 tidak ditemukan atau ukurannya tidak valid')
           addon="""<script>
           (function(){
             const title=document.getElementById('homeTitle');
+            // Replace the app's existing background audio source while preserving its music toggle.
+            const audioElements=Array.from(document.querySelectorAll('audio'));
+            if(audioElements.length){
+              audioElements.forEach(function(audio){
+                audio.pause();
+                audio.src='Bouncy%20ABCs.mp3';
+                audio.loop=true;
+                audio.load();
+              });
+              const originalStart=window.startMusic;
+              window.startMusic=function(){
+                const audio=audioElements[0];
+                if(audio){audio.loop=true;const result=audio.play();if(result&&result.catch)result.catch(function(){});}
+                else if(typeof originalStart==='function')originalStart();
+              };
+            }else{
+              const backgroundAudio=new Audio('Bouncy%20ABCs.mp3');
+              backgroundAudio.loop=true;
+              window.startMusic=function(){
+                const result=backgroundAudio.play();
+                if(result&&result.catch)result.catch(function(){});
+              };
+            }
             if(title){
               try{const saved=localStorage.getItem('bmcHomeTitle');if(saved && saved!=='Belajar Menulis Ceria')title.textContent=saved;}catch(e){}
               title.addEventListener('input',function(){try{localStorage.setItem('bmcHomeTitle',title.textContent.trim());}catch(e){}});
