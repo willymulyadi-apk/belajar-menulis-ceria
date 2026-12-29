@@ -112,10 +112,16 @@ jobs:
           #homeTitle{min-width:220px;max-width:90%;padding:4px 8px;border-radius:10px;outline-offset:3px}
           #homeTitle:focus{outline:2px dashed #55a9d6}
           </style>"""
+          # Replace the Home section using offsets from the unchanged source first.
+          s=s[:start]+home+s[end:]
+          # Only then inject CSS, because this changes the document length.
           if '</head>' not in s: raise SystemExit('Tag head penutup tidak ditemukan')
           s=s.replace('</head>',css+'</head>',1)
-          s=s[:start]+home+s[end:]
-          if 'id="homeTitle"' not in s: raise SystemExit('Judul editable gagal dipasang')
+          if s.count('<section id="welcome"')!=1: raise SystemExit('Struktur section Home tidak valid')
+          if s.count('id="homeTitle"')!=1: raise SystemExit('Judul editable tidak ditemukan tepat satu kali')
+          if s.count('id="homeMascot"')!=1: raise SystemExit('Gambar utama Home tidak ditemukan tepat satu kali')
+          if 'Ganti Gambar' in s: raise SystemExit('Tombol Ganti Gambar lama masih tertinggal')
+          if 'home-image-edit' not in s: raise SystemExit('Ikon edit gambar tidak ditemukan')
           if 'bmcHomeTitle' in s: raise SystemExit('Penyimpanan judul tampaknya sudah pernah dipasang')
           addon="""<script>
           (function(){
