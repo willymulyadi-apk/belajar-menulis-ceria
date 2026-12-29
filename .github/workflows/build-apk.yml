@@ -77,46 +77,36 @@ jobs:
           print("Original JavaScript syntax is valid. No regex-based source rewriting was performed.")
           PY
 
-      - name: Verify Home revisions and reinforce Android music startup
+      - name: Apply Home revisions using exact source text
         shell: bash
         run: |
           python3 - <<'PY'
           from pathlib import Path
           import re, subprocess
-          html_path = Path("app/src/main/assets/index.html")
-          html = html_path.read_text(encoding="utf-8")
-          required = [
-              '🌈 Belajar Menulis Ceria',
-              'id="homeTitle" contenteditable="true"',
-              "localStorage.setItem('bmcHomeTitle'",
-              'function requestMusicStart()',
+          p = Path("app/src/main/assets/index.html")
+          s = p.read_text(encoding="utf-8")
+          changes = [
+              ('<strong>🌈 Belajar Ceria</strong>', '<strong>🌈 Belajar Menulis Ceria</strong>'),
+              ('<h1>Belajar Menulis Ceria</h1><p class="sub">Ayo belajar sambil bermain!</p>', '<h1 id="homeTitle" contenteditable="true" role="textbox" aria-label="Edit judul aplikasi" spellcheck="false">Belajar Menulis Ceria</h1>'),
+              ('  <button class="main-btn green" onclick="showScreen(\'donate\')">💝 DONATE</button>\n', ''),
+              ('  <p class="note">Belajar jadi lebih seru setiap hari ✨</p><p class="developer-credit">By ArkaNa</p>', '  <p class="developer-credit">By ArkaNa</p>'),
+              ("function startMusicFromTap(){if(musicOn)startMusic();}\nfunction startMusic(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audioCtx=audioCtx||new AC();if(audioCtx.state==='suspended')audioCtx.resume();if(musicTimer)return;musicTimer=setInterval(()=>{if(!musicOn||!audioCtx)return;const now=audioCtx.currentTime,step=noteStep++%happyMelody.length,hz=happyMelody[step];", "function startMusicFromTap(){if(musicOn)startMusic(true);}\nlet musicResumePending=false;\nasync function startMusic(fromGesture=false){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audioCtx=audioCtx||new AC();if(audioCtx.state==='suspended'){await audioCtx.resume();}if(audioCtx.state!=='running'){musicResumePending=true;return;}musicResumePending=false;if(musicTimer)return;musicTimer=setInterval(()=>{if(!musicOn||!audioCtx||audioCtx.state!=='running')return;const now=audioCtx.currentTime,step=noteStep++%happyMelody.length,hz=happyMelody[step];"),
+              ("window.addEventListener('load',()=>{updateMusicButton();if(musicOn){startMusic();}});", "function requestMusicStart(){if(musicOn)startMusic(false);}\nwindow.addEventListener('load',()=>{updateMusicButton();requestMusicStart();});\nwindow.addEventListener('pageshow',requestMusicStart);\ndocument.addEventListener('visibilitychange',()=>{if(!document.hidden)requestMusicStart();});\nwindow.addEventListener('focus',requestMusicStart);\n['pointerdown','touchstart','keydown'].forEach(type=>document.addEventListener(type,()=>{if(musicOn&&(musicResumePending||!musicTimer))startMusic(true);},{once:true,passive:true}));")
           ]
-          for item in required:
-              if item not in html:
-                  raise SystemExit(f"Expected Home feature missing from source: {item}")
-          if 'Belajar sambil bermain!' in html or 'Belajar jadi lebih seru setiap hari' in html:
-              raise SystemExit("A Home tagline requested for removal is still present.")
-          kt_path = Path("app/src/main/java/id/ceriabaca/belajarmenulis/MainActivity.kt")
-          kt = kt_path.read_text(encoding="utf-8")
-          old = "        webView.webViewClient = WebViewClient()"
-          new = '''        webView.webViewClient = object : WebViewClient() {
-                  override fun onPageFinished(view: WebView?, url: String?) {
-                      super.onPageFinished(view, url)
-                      view?.postDelayed({
-                          view.evaluateJavascript("if(typeof requestMusicStart==='function'){requestMusicStart();}", null)
-                      }, 300)
-                  }
-              }'''
-          if old in kt:
-              kt = kt.replace(old, new, 1)
-          elif 'if(typeof requestMusicStart' not in kt:
-              raise SystemExit("Could not safely locate the WebViewClient initialization.")
-          kt_path.write_text(kt, encoding="utf-8")
-          scripts = re.findall(r'<script>(.*?)</script>', html, flags=re.S)
-          if not scripts: raise SystemExit("No inline JavaScript was found.")
+          for old, new in changes:
+              n = s.count(old)
+              if n != 1:
+                  raise SystemExit(f"Exact source text must occur once, found {n}: {old[:100]!r}")
+              s = s.replace(old, new, 1)
+          anchor = 'let audioCtx=null,musicTimer=null,musicOn=true,noteStep=0;'
+          persistence = "const homeTitle=document.getElementById('homeTitle');if(homeTitle){const savedHomeTitle=localStorage.getItem('bmcHomeTitle');if(savedHomeTitle)homeTitle.textContent=savedHomeTitle;homeTitle.addEventListener('input',()=>localStorage.setItem('bmcHomeTitle',homeTitle.textContent.trim()));homeTitle.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();homeTitle.blur();}}); }\\n"
+          if s.count(anchor) != 1: raise SystemExit("Music initialization anchor was not unique.")
+          s = s.replace(anchor, persistence + anchor, 1)
+          p.write_text(s, encoding="utf-8")
+          scripts = re.findall(r'<script>(.*?)</script>', s, flags=re.S)
           Path('/tmp/bmc-inline.js').write_text("\\n".join(scripts), encoding='utf-8')
-          subprocess.run(['node', '--check', '/tmp/bmc-inline.js'], check=True)
-          print("Home content verified; Android retries music after page load; JavaScript syntax valid.")
+          subprocess.run(['node','--check','/tmp/bmc-inline.js'], check=True)
+          print('Exact Home changes applied and JavaScript syntax passed.')
           PY
 
       - name: Find Android Project
