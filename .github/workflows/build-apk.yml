@@ -327,22 +327,29 @@ jobs:
                 syncMusicButton();
               }catch(e){}
             }
-            // Clear the last checking message when the learner presses Hapus.
+            // Clear every visible check-result message after the Hapus handler resets the writing area.
+            function clearCheckFeedback(){
+              const phrases=['Bagus sudah mencoba','Ayo ikuti titik-titiknya lagi','Tulis huruf atau angka, lalu tekan PERIKSA'];
+              document.querySelectorAll('body *').forEach(function(node){
+                if(!node.textContent || !phrases.some(function(p){return node.textContent.includes(p);})) return;
+                const hasMatchingChild=Array.from(node.children).some(function(child){
+                  return child.textContent && phrases.some(function(p){return child.textContent.includes(p);});
+                });
+                if(!hasMatchingChild){
+                  node.textContent='';
+                  node.style.display='none';
+                  node.setAttribute('aria-hidden','true');
+                }
+              });
+            }
             document.addEventListener('click',function(event){
-              const button=event.target.closest('button');
+              const button=event.target && event.target.closest ? event.target.closest('button') : null;
               if(!button) return;
               const label=(button.innerText||button.textContent||'').trim().toLowerCase();
-              if(!label.includes('hapus') && !/clear|reset|erase/i.test(button.getAttribute('onclick')||'')) return;
-              window.setTimeout(function(){
-                document.querySelectorAll('body *').forEach(function(node){
-                  if(node.children.length===0 && /Bagus sudah mencoba|Ayo ikuti titik-titiknya lagi/i.test(node.textContent||'')){
-                    const target=node.closest('.feedback, [class*="feedback"], [id*="feedback"], .result, [class*="result"], [id*="result"]')||node;
-                    target.style.display='none';
-                    target.setAttribute('aria-hidden','true');
-                  }
-                });
-              },0);
-            });
+              const action=(button.getAttribute('onclick')||'').toLowerCase();
+              if(!label.includes('hapus') && !/clear|reset|erase|hapus/i.test(action)) return;
+              [0,80,250].forEach(function(delay){window.setTimeout(clearCheckFeedback,delay);});
+            },true);
             window.addEventListener('load',tryStartMusic);
             window.addEventListener('pageshow',tryStartMusic);
             ['pointerdown','touchstart','keydown'].forEach(function(type){
@@ -397,10 +404,10 @@ jobs:
           .menu-top .home-icon{display:flex;align-items:center;gap:7px;padding:7px 13px}
           .menu-top .home-icon img{width:34px;height:34px;object-fit:contain}
           #menu>h1{margin:20px 0 10px}
-          #menu .menu-grid{margin:clamp(18px,5vh,46px) auto 0;gap:12px;max-width:480px}
-          #menu .tile{min-height:clamp(135px,22vh,180px);padding:8px 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;text-shadow:0 1px 2px #fff}
-          #menu .tile img{width:clamp(145px,35vw,190px)!important;height:clamp(145px,35vw,190px)!important;object-fit:contain;display:block}
-          #menu .tile span{font-size:clamp(18px,4.2vw,24px)!important;font-weight:600!important;line-height:1.15;margin:0}
+          #menu .menu-grid{margin:clamp(34px,7vh,62px) auto 0;gap:2px 8px;max-width:480px}
+          #menu .tile{min-height:clamp(150px,24vh,195px);padding:5px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;text-shadow:none!important}
+          #menu .tile img{width:clamp(165px,40vw,215px)!important;height:clamp(165px,40vw,215px)!important;object-fit:contain;display:block}
+          #menu .tile span{font-size:clamp(20px,5vw,27px)!important;font-weight:600!important;line-height:1.1;margin:0}
           #menu>h1,#menu h1{text-shadow:none!important;filter:none!important;box-shadow:none!important}
           .screen:not(#welcome):not(#menu) h1,.screen:not(#welcome):not(#menu) h2{display:none!important}
           #menu .menu-top .home-icon{background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding:4px 8px}
@@ -409,7 +416,7 @@ jobs:
           .screen:not(#welcome):not(#menu) .top> :last-child{display:none!important}
           .screen:not(#welcome):not(#menu) h1,.screen:not(#welcome):not(#menu) h2{display:none!important}
           .lesson-stylus-tip{width:min(92%,480px);margin:10px auto 16px;padding:9px 13px;border-radius:14px;background:rgba(255,255,255,.82);font-size:clamp(12px,3.2vw,15px);line-height:1.4;color:#28405d;text-align:center}
-          @media(max-height:700px){#menu .menu-grid{margin-top:10px}#menu .tile{min-height:112px}#menu .tile img{width:clamp(130px,31vw,165px)!important;height:clamp(130px,31vw,165px)!important}}
+          @media(max-height:700px){#menu .menu-grid{margin-top:22px;gap:0 6px}#menu .tile{min-height:clamp(140px,21vh,170px)}#menu .tile img{width:clamp(145px,35vw,185px)!important;height:clamp(145px,35vw,185px)!important}#menu .tile span{font-size:clamp(19px,4.6vw,24px)!important}}
           </style>"""
           if '</head>' not in s: raise SystemExit('Head penutup tidak ditemukan saat memasang CSS menu')
           s=s.replace('</head>',css_menu+'</head>',1)
