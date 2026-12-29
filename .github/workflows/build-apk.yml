@@ -77,36 +77,58 @@ jobs:
           print("Original JavaScript syntax is valid. No regex-based source rewriting was performed.")
           PY
 
-      - name: Apply validated Home screen and music revisions
+      - name: Apply Home and startup music revisions
         shell: bash
         run: |
           python3 - <<'PY'
           from pathlib import Path
           import re, subprocess
-          path = Path("app/src/main/assets/index.html")
-          html = path.read_text(encoding="utf-8")
-          replacements = [
-              ('<div class="top"><strong>🌈 Belajar Ceria</strong>', '<div class="top"><strong>🌈 Belajar Menulis Ceria</strong>'),
-              ('<img class="mascot" src="children-writing.png" alt="Anak laki-laki dan perempuan sedang belajar menulis"><h1>Belajar Menulis Ceria</h1><p class="sub">Ayo belajar sambil bermain!</p>', '<img class="mascot" src="children-writing.png" alt="Anak laki-laki dan perempuan sedang belajar menulis"><h1 id="homeTitle" contenteditable="true" role="textbox" aria-label="Edit judul aplikasi" spellcheck="false">Belajar Menulis Ceria</h1>'),
-              ('  <p class="note">Belajar jadi lebih seru setiap hari ✨</p><p class="developer-credit">By ArkaNa</p>', '  <p class="developer-credit">By ArkaNa</p>'),
-              ('function startMusicFromTap(){if(musicOn)startMusic();}\nfunction startMusic(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audioCtx=audioCtx||new AC();if(audioCtx.state===\'suspended\')audioCtx.resume();if(musicTimer)return;musicTimer=setInterval(()=>{if(!musicOn||!audioCtx)return;const now=audioCtx.currentTime,step=noteStep++%happyMelody.length,hz=happyMelody[step];', 'function startMusicFromTap(){if(musicOn)startMusic(true);}\nlet musicResumePending=false;\nasync function startMusic(fromGesture=false){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audioCtx=audioCtx||new AC();if(audioCtx.state===\'suspended\'){await audioCtx.resume();}if(audioCtx.state!==\'running\'){musicResumePending=true;return;}musicResumePending=false;if(musicTimer)return;musicTimer=setInterval(()=>{if(!musicOn||!audioCtx||audioCtx.state!==\'running\')return;const now=audioCtx.currentTime,step=noteStep++%happyMelody.length,hz=happyMelody[step];'),
-              ('// Mulai musik otomatis saat WebView selesai dimuat (mediaPlaybackRequiresUserGesture=false di Android).\nwindow.addEventListener(\'load\',()=>{updateMusicButton();if(musicOn){startMusic();}});', '// Coba mulai segera, lalu ulangi saat WebView aktif. Jika Android menahan autoplay,\n// percobaan dilanjutkan pada interaksi pertama tanpa perlu tombol ON/OFF.\nfunction requestMusicStart(){if(musicOn)startMusic(false);}\nwindow.addEventListener(\'load\',()=>{updateMusicButton();requestMusicStart();});\nwindow.addEventListener(\'pageshow\',requestMusicStart);\ndocument.addEventListener(\'visibilitychange\',()=>{if(!document.hidden)requestMusicStart();});\nwindow.addEventListener(\'focus\',requestMusicStart);\n[\'pointerdown\',\'touchstart\',\'keydown\'].forEach(type=>document.addEventListener(type,()=>{if(musicOn&&(musicResumePending||!musicTimer))startMusic(true);},{once:true,passive:true}));')
-          ]
-          for old, new in replacements:
-              count = html.count(old)
-              if count != 1:
-                  raise SystemExit(f"Expected exactly one source match, found {count}: {old[:90]!r}")
-              html = html.replace(old, new, 1)
-          title_anchor = 'let audioCtx=null,musicTimer=null,musicOn=true,noteStep=0;'
-          title_code = "const homeTitle=document.getElementById('homeTitle');\\nif(homeTitle){const savedHomeTitle=localStorage.getItem('bmcHomeTitle');if(savedHomeTitle)homeTitle.textContent=savedHomeTitle;homeTitle.addEventListener('input',()=>localStorage.setItem('bmcHomeTitle',homeTitle.textContent.trim()));homeTitle.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();homeTitle.blur();}}); }\\n"
-          if html.count(title_anchor) != 1:
-              raise SystemExit("Home title persistence insertion point was not unique.")
-          html = html.replace(title_anchor, title_code + title_anchor, 1)
-          path.write_text(html, encoding="utf-8")
+          html_path = Path("app/src/main/assets/index.html")
+          html = html_path.read_text(encoding="utf-8")
+          # Scope all Home edits to the welcome section, preserving other screens.
+          match = re.search(r'(<section id="welcome".*?</section>)', html, flags=re.S)
+          if not match:
+              raise SystemExit("Welcome screen section was not found.")
+          home = match.group(1)
+          home = home.replace("🌈 Belajar Ceria", "🌈 Belajar Menulis Ceria")
+          home = re.sub(r'<button\\b[^>]*onclick="showScreen\\([\\\']donate[\\\'][)]"[^>]*>.*?</button>\\s*', '', home, flags=re.S)
+          home = re.sub(r'<p\\b[^>]*class="[^"]*\\bsub\\b[^"]*"[^>]*>.*?</p>\\s*', '', home, flags=re.S)
+          home = re.sub(r'<p\\b[^>]*>\\s*Belajar jadi lebih seru setiap hari[^<]*</p>\\s*', '', home, flags=re.S)
+          # Make the Home title editable and persistent without altering other headings.
+          if 'id="homeTitle"' not in home:
+              home, n = re.subn(r'<h1([^>]*)>(.*?)</h1>', r'<h1 id="homeTitle" contenteditable="true" role="textbox" aria-label="Edit judul aplikasi" spellcheck="false">\\2</h1>', home, count=1, flags=re.S)
+              if n != 1:
+                  raise SystemExit("Home title heading was not found.")
+          html = html[:match.start(1)] + home + html[match.end(1):]
+          title_init = "const homeTitle=document.getElementById('homeTitle');"
+          if title_init not in html:
+              script_anchor = "</script>"
+              persistence = "\\nconst homeTitle=document.getElementById('homeTitle');if(homeTitle){const savedHomeTitle=localStorage.getItem('bmcHomeTitle');if(savedHomeTitle)homeTitle.textContent=savedHomeTitle;homeTitle.addEventListener('input',()=>localStorage.setItem('bmcHomeTitle',homeTitle.textContent.trim()));homeTitle.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();homeTitle.blur();}}); }\\n"
+              if script_anchor not in html: raise SystemExit("Inline script block was not found.")
+              html = html.replace(script_anchor, persistence + script_anchor, 1)
+          html_path.write_text(html, encoding="utf-8")
+
+          # Trigger the already-enabled WebView media autoplay after the document loads.
+          kt_path = Path("app/src/main/java/id/ceriabaca/belajarmenulis/MainActivity.kt")
+          kt = kt_path.read_text(encoding="utf-8")
+          old = "webView.webViewClient = WebViewClient()"
+          new = '''webView.webViewClient = object : WebViewClient() {
+                  override fun onPageFinished(view: WebView?, url: String?) {
+                      super.onPageFinished(view, url)
+                      view?.postDelayed({ view.evaluateJavascript("if(typeof requestMusicStart==='function'){requestMusicStart();}", null) }, 250)
+                  }
+              }'''
+          if old in kt:
+              kt = kt.replace(old, new, 1)
+          elif 'requestMusicStart();' not in kt:
+              raise SystemExit("WebView page-finished hook was not found in expected form.")
+          kt_path.write_text(kt, encoding="utf-8")
+
           scripts = re.findall(r'<script>(.*?)</script>', html, flags=re.S)
+          if not scripts: raise SystemExit("No inline JavaScript was found after edits.")
           Path('/tmp/bmc-inline.js').write_text("\\n".join(scripts), encoding='utf-8')
           subprocess.run(['node', '--check', '/tmp/bmc-inline.js'], check=True)
-          print('Home revisions applied; JavaScript syntax is valid.')
+          print("Home updates applied; original Home title/music controls preserved; JavaScript syntax valid.")
           PY
 
       - name: Find Android Project
