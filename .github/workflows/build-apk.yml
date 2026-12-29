@@ -127,17 +127,17 @@ jobs:
           anydpi.mkdir(parents=True,exist_ok=True)
           xml='''<?xml version="1.0" encoding="utf-8"?>
           <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-              <background android:drawable="#FFFFFF"/>
+              <background android:drawable="@android:color/white"/>
               <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
           </adaptive-icon>
           '''
           (anydpi/'ic_launcher.xml').write_text(xml,encoding='utf-8')
           (anydpi/'ic_launcher_round.xml').write_text(xml,encoding='utf-8')
           text=manifest.read_text(encoding='utf-8')
-          app=re.search(r'<application\\b[^>]*>',text)
+          app=re.search(r'<application\b[^>]*>',text)
           if not app: raise SystemExit('Tag application tidak ditemukan di AndroidManifest.xml')
           tag=app.group(0)
-          tag=re.sub(r'\\s+android:(?:roundIcon|icon)="[^"]*"','',tag)
+          tag=re.sub(r'\s+android:(?:roundIcon|icon)="[^"]*"','',tag)
           tag=tag[:-1]+' android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round">'
           text=text[:app.start()]+tag+text[app.end():]
           manifest.write_text(text,encoding='utf-8')
