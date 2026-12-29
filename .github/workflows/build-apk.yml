@@ -76,9 +76,8 @@ jobs:
           html = re.sub(r'^\.screen#donate[^\n]*\n?', '', html, flags=re.M)
           html = re.sub(r'\s*<button class="main-btn green" onclick="showScreen\(\'donate\'\)">💝 DONATE</button>', '', html)
           html = re.sub(r'<section id="donate" class="screen">.*?</section>\s*', '', html, flags=re.S)
-          html = re.sub(r'function downloadQris\(\)\{.*?\}\s*', '', html, flags=re.S)
-          # The old downloadQris function contains nested braces; remove any orphaned tail left by the legacy regex.
-          html = re.sub(r"else\{const a=document\.createElement\('a'\);a\.href='qris-arkana\.jpg';a\.download='QRIS-ArkaNa-Service\.jpg';a\.click\(\);\}\}\s*,190\);\}catch\(e\)\{\}\}", '', html, flags=re.S)
+          # Remove the complete one-line function; a non-greedy brace regex would leave its else branch behind.
+          html = re.sub(r'^function downloadQris\(\).*\\n', '', html, flags=re.M)
 
           # Home image replacement control.
           old_img = '<img class="mascot" src="children-writing.png" alt="Anak laki-laki dan perempuan sedang belajar menulis"><h1>Belajar Menulis Ceria</h1><p class="sub">Ayo belajar sambil bermain!</p>'
