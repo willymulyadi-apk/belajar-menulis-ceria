@@ -80,35 +80,45 @@ jobs:
           c=s.index("window.addEventListener('load',()=>{boardApi=setupCanvas",b)
           build="""function buildGuideDots(text,w,h){
             const chars=[...String(text)].filter(c=>c===' '||guideGlyphPaths(c).length);
-            if(!chars.length)return [];
-            const units=chars.reduce((sum,c,i)=>sum+(c===' '?54:(i===chars.length-1?100:124)),0);
-            const scale=Math.min(h/160,w*.88/units);
-            const total=units*scale,startX=(w-total)/2,baseY=(h-145*scale)/2;
+            if(!chars.length||w<=0||h<=0)return [];
+            const strokes=[];
+            let cursor=0,minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+            for(let ci=0;ci<chars.length;ci++){
+              const ch=chars[ci];
+              if(ch===' '){cursor+=54;continue;}
+              for(const stroke of guideGlyphPaths(ch)){
+                const pts=stroke.map(([x,y])=>[cursor+x,y]);
+                if(!pts.length)continue;
+                for(const [x,y] of pts){minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);}
+                strokes.push(pts);
+              }
+              cursor+=(ci===chars.length-1?100:124);
+            }
+            const bw=maxX-minX,bh=maxY-minY;
+            if(!strokes.length||bw<=0||bh<=0)return [];
+            // Fit the real glyph-path bounds inside the usable writing board,
+            // preserving aspect ratio and centering the complete word/character.
+            const scale=Math.min((w*.84)/bw,(h*.70)/bh);
+            const offsetX=(w-bw*scale)/2-minX*scale;
+            const offsetY=(h-bh*scale)/2-minY*scale;
             const dots=[],ns='http://www.w3.org/2000/svg';
             const measure=document.createElementNS(ns,'svg');
             measure.setAttribute('width','1');measure.setAttribute('height','1');
             measure.style.cssText='position:absolute;left:-10000px;top:-10000px;visibility:hidden;overflow:hidden';
             document.body.appendChild(measure);
-            let cursor=startX;
             try{
-              for(let ci=0;ci<chars.length;ci++){
-                const ch=chars[ci];
-                if(ch===' '){cursor+=54*scale;continue;}
-                for(const stroke of guideGlyphPaths(ch)){
-                  const pts=stroke.map(([x,y])=>[cursor+x*scale,baseY+y*scale]);
-                  if(!pts.length)continue;
-                  const path=document.createElementNS(ns,'path');
-                  path.setAttribute('d',pts.map((p,i)=>(i?'L':'M')+p[0]+' '+p[1]).join(' '));
-                  measure.appendChild(path);
-                  const length=path.getTotalLength(),spacing=15;
-                  const count=Math.max(1,Math.floor(length/spacing));
-                  for(let i=0;i<=count;i++){
-                    const p=path.getPointAtLength(length*i/count);
-                    if(dots.every(q=>Math.hypot(q[0]-p.x,q[1]-p.y)>=13.5))dots.push([p.x,p.y]);
-                  }
-                  measure.removeChild(path);
+              for(const stroke of strokes){
+                const pts=stroke.map(([x,y])=>[offsetX+x*scale,offsetY+y*scale]);
+                const path=document.createElementNS(ns,'path');
+                path.setAttribute('d',pts.map((p,i)=>(i?'L':'M')+p[0]+' '+p[1]).join(' '));
+                measure.appendChild(path);
+                const length=path.getTotalLength(),spacing=15;
+                const count=Math.max(1,Math.floor(length/spacing));
+                for(let i=0;i<=count;i++){
+                  const p=path.getPointAtLength(length*i/count);
+                  if(dots.every(q=>Math.hypot(q[0]-p.x,q[1]-p.y)>=13.5))dots.push([p.x,p.y]);
                 }
-                cursor+=(ci===chars.length-1?100:124)*scale;
+                measure.removeChild(path);
               }
             }finally{measure.remove();}
             return dots;
