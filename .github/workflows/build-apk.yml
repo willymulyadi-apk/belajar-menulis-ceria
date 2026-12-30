@@ -397,10 +397,11 @@ jobs:
               {name:'Garis zig-zag dan bergelombang',symbol:'〽',prompt:'Ikuti garis naik turun sampai ujung',path:'M35 165 L85 55 L135 165 L185 55 L235 165 L285 55'},
               {name:'Garis spiral dan loop',symbol:'◎',prompt:'Ikuti garis berputar dari luar menuju tengah',path:'M160 110 C160 35 275 35 275 110 C275 185 160 205 105 155 C50 105 95 55 145 70 C195 85 195 145 155 150 C125 153 115 120 135 105 C150 95 165 105 160 120'}
             ];
-            let current=0,drawing=false,last=null;
+            let current=0,drawing=false,last=null,drawnPoints=[];
             function resize(){const r=canvas.getBoundingClientRect(),d=window.devicePixelRatio||1;if(!r.width||!r.height)return;const w=Math.round(r.width*d),h=Math.round(r.height*d);if(canvas.width!==w||canvas.height!==h){const old=document.createElement('canvas');old.width=canvas.width;old.height=canvas.height;try{old.getContext('2d').drawImage(canvas,0,0);canvas.width=w;canvas.height=h;ctx.setTransform(d,0,0,d,0,0);ctx.drawImage(old,0,0,old.width/d,old.height/d,0,0,r.width,r.height);}catch(e){canvas.width=w;canvas.height=h;ctx.setTransform(d,0,0,d,0,0);}}else{ctx.setTransform(d,0,0,d,0,0);}ctx.lineWidth=5;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#ed7298';}
             function loadPattern(){
               const p=patterns[current];
+              drawnPoints=[];
               guide.innerHTML='<path class="prewriting-dot-path" d="'+p.path+'"/>';
               const guidePath=guide.querySelector('path');
               if(guidePath){
@@ -410,7 +411,7 @@ jobs:
                 let dots='';
                 for(let i=0;i<=count;i++){
                   const pt=guidePath.getPointAtLength(length*i/count);
-                  dots+='<circle cx="'+pt.x.toFixed(1)+'" cy="'+pt.y.toFixed(1)+'" r="3.1" class="prewriting-guide-dot"/>';
+                  dots+='<circle cx="'+pt.x.toFixed(1)+'" cy="'+pt.y.toFixed(1)+'" r="4.2" fill="#7faab8" stroke="#ffffff" stroke-width="1.2" opacity="1"/>';
                 }
                 guide.insertAdjacentHTML('beforeend',dots);
               }
@@ -420,12 +421,20 @@ jobs:
               document.querySelectorAll('#prewritingPatterns button').forEach((b,i)=>b.classList.toggle('active',i===current));
             }
             function point(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
-            canvas.addEventListener('pointerdown',e=>{e.preventDefault();drawing=true;last=point(e);if(canvas.setPointerCapture)canvas.setPointerCapture(e.pointerId);ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(last.x+.1,last.y+.1);ctx.stroke();},{passive:false});
-            canvas.addEventListener('pointermove',e=>{if(!drawing)return;e.preventDefault();const p=point(e);ctx.lineTo(p.x,p.y);ctx.stroke();last=p;},{passive:false});
+            canvas.addEventListener('pointerdown',e=>{e.preventDefault();drawing=true;last=point(e);drawnPoints.push(last);if(canvas.setPointerCapture)canvas.setPointerCapture(e.pointerId);ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(last.x+.1,last.y+.1);ctx.stroke();},{passive:false});
+            canvas.addEventListener('pointermove',e=>{if(!drawing)return;e.preventDefault();const p=point(e);ctx.lineTo(p.x,p.y);ctx.stroke();last=p;if(drawnPoints.length===0||Math.hypot(p.x-drawnPoints[drawnPoints.length-1].x,p.y-drawnPoints[drawnPoints.length-1].y)>3)drawnPoints.push(p);},{passive:false});
             function stop(){drawing=false;last=null;}
             canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',stop);canvas.addEventListener('lostpointercapture',stop);
-            document.getElementById('prewritingClear').addEventListener('click',()=>{drawing=false;ctx.clearRect(0,0,canvas.width,canvas.height);feedback.textContent='Ayo ikuti garis putus-putusnya!';});
-            function next(){current=(current+1)%patterns.length;ctx.clearRect(0,0,canvas.width,canvas.height);loadPattern();}
+            document.getElementById('prewritingClear').addEventListener('click',()=>{drawing=false;drawnPoints=[];ctx.clearRect(0,0,canvas.width,canvas.height);feedback.textContent='Ayo ikuti garis putus-putusnya!';feedback.style.color='';});
+            document.getElementById('prewritingCheck').addEventListener('click',()=>{
+              const r=canvas.getBoundingClientRect(),path=guide.querySelector('path');
+              if(drawnPoints.length<8){feedback.textContent='Belum ada cukup coretan. Coba ikuti titik bantu, ya!';feedback.style.color='#c45b79';playTone(false);return;}
+              const len=path.getTotalLength(),samples=Math.max(24,Math.floor(len/7));let hit=0;
+              for(let i=0;i<=samples;i++){const q=path.getPointAtLength(len*i/samples),gx=q.x/320*r.width,gy=q.y/220*r.height;let near=Infinity;for(const p of drawnPoints){const d=Math.hypot(p.x-gx,p.y-gy);if(d<near)near=d;}if(near<Math.max(18,r.width*.065))hit++;}
+              const score=hit/(samples+1);if(score>=.48){feedback.textContent='Hebat! Garismu sudah mengikuti pola. ⭐';feedback.style.color='#27845e';playTone(true);}else{feedback.textContent='Belum tepat. Ikuti titik-titik bantu dari awal sampai akhir, lalu coba lagi!';feedback.style.color='#c45b79';playTone(false);}
+            });
+            function playTone(ok){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const ac=new AC(),o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);o.type='sine';o.frequency.value=ok?880:220;g.gain.setValueAtTime(.0001,ac.currentTime);g.gain.exponentialRampToValueAtTime(.16,ac.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.22);o.start();o.stop(ac.currentTime+.24);o.onended=()=>ac.close();}catch(e){}}
+            function next(){current=(current+1)%patterns.length;drawnPoints=[];ctx.clearRect(0,0,canvas.width,canvas.height);loadPattern();}
             document.getElementById('prewritingNext').addEventListener('click',next);
             document.querySelectorAll('#prewritingPatterns button').forEach(b=>b.addEventListener('click',()=>{current=Number(b.dataset.pattern);ctx.clearRect(0,0,canvas.width,canvas.height);loadPattern();}));
             if('ResizeObserver' in window){new ResizeObserver(resize).observe(canvas);}else{window.addEventListener('resize',resize);}
@@ -464,7 +473,7 @@ jobs:
           # Add a dedicated pre-writing tracing screen with five guided stroke families.
           if 'id="prewriting"' in s: raise SystemExit('Halaman Pramenulis sudah ada; hentikan agar tidak duplikat')
           prewriting_section="""<section id="prewriting" class="screen">
-            <div class="top"><button class="home-icon" onclick="showScreen('menu')">← Menu Utama</button></div>
+            <div class="top"><button class="home-icon prewriting-home" type="button" onclick="showScreen('menu')">⌂ Kembali ke Menu Utama</button></div>
             <div class="prewriting-panel">
               <div class="prewriting-symbol" id="prewritingSymbol">│</div>
               <p class="prewriting-prompt" id="prewritingPrompt">Ikuti garis dari atas ke bawah</p>
@@ -481,6 +490,7 @@ jobs:
               </div>
               <div class="prewriting-actions">
                 <button type="button" id="prewritingClear">🧽 Hapus</button>
+                <button type="button" id="prewritingCheck">✓ Periksa</button>
                 <button type="button" id="prewritingNext">➡️ Berikutnya</button>
               </div>
               <p class="prewriting-feedback" id="prewritingFeedback">Ayo ikuti garis putus-putusnya!</p>
@@ -535,7 +545,10 @@ jobs:
           .prewriting-guide path{fill:none;stroke:#9cb5bf;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 12;opacity:.28}
           .prewriting-guide .prewriting-guide-dot{fill:#8faab5;stroke:#fff;stroke-width:1.2;opacity:.95}
           .prewriting-board canvas{touch-action:none}
-          .prewriting-actions{display:flex;justify-content:center;gap:10px;margin:12px auto 4px}
+          .prewriting-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:12px auto 4px}
+          #prewritingCheck{background:#d9f4df!important;box-shadow:0 4px 0 #9bcaa7!important;color:#245d3b!important}
+          #prewritingGuide{z-index:3!important}
+          #prewritingCanvas{z-index:4!important;background:transparent!important}
           .prewriting-feedback{margin:8px 0 0;color:#45866f;font-size:14px}
           @media(max-height:700px){.prewriting-panel{margin-top:2px;padding:10px}.prewriting-board{height:clamp(190px,32vh,270px)}}
           /* Five activity tiles arranged like the five pips on a die. */
@@ -549,7 +562,8 @@ jobs:
           #menu .menu-grid>.tile img{width:clamp(120px,30vw,158px)!important;height:clamp(120px,30vw,158px)!important}
           #menu .menu-grid>.tile span{font-size:clamp(18px,4.6vw,25px)!important;line-height:1.08}
           /* The shared training-page rule hid the only back button on Pramenulis; restore it. */
-          #prewriting .top>button{display:flex!important;visibility:visible!important;pointer-events:auto!important;position:relative;z-index:20}
+          #prewriting .top{display:flex!important;visibility:visible!important;position:relative!important;z-index:100!important;width:100%!important;min-height:48px!important;padding:6px 10px!important}
+          #prewriting .top>button,#prewriting .prewriting-home{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;position:relative!important;z-index:101!important;align-items:center!important;justify-content:center!important;min-height:44px!important;padding:8px 14px!important;background:#e8f7fb!important;color:#28405d!important;border-radius:14px!important;box-shadow:0 4px 0 #b4d5df!important}
           #prewriting .top{display:flex!important;visibility:visible!important;position:relative!important;z-index:30!important;min-height:48px!important;justify-content:flex-start!important}
           #prewriting .top>button{visibility:visible!important;opacity:1!important;pointer-events:auto!important;position:relative!important;z-index:31!important}
           #prewriting .prewriting-patterns,#prewriting .prewriting-actions{position:relative;z-index:5}
