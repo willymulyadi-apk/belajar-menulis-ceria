@@ -68,29 +68,84 @@ jobs:
           test -f "BelajarMenulisCeria_Android_Source.zip"
           unzip -o "BelajarMenulisCeria_Android_Source.zip" -d .
 
-      - name: Match lesson guide dots to Pramenulis dot-generation method
+      - name: Render lesson guide dots with the same SVG method as Pramenulis
         shell: bash
         run: |
           python3 - <<'PY'
           from pathlib import Path
+          import re
           p=Path('app/src/main/assets/index.html')
           s=p.read_text(encoding='utf-8')
-          replacements=[
-              ('const sampled=sampleStroke(pts,9.5);','const sampled=sampleStroke(pts,15);'),
-              ('Math.hypot(q[0]-p[0],q[1]-p[1])>=8.5','Math.hypot(q[0]-p[0],q[1]-p[1])>=13.5'),
-              ("ctx.fillStyle='#91adbf';ctx.globalAlpha=.98;","ctx.fillStyle='#7faab8';ctx.globalAlpha=1;"),
-              ('const radius=Math.max(1.55,Math.min(2.0,w/330));','const radius=4.2;')
-          ]
-          for old,new in replacements:
-              count=s.count(old)
-              if count!=1:
-                  raise SystemExit(f'Expected exactly one match for {old!r}, found {count}')
-              s=s.replace(old,new,1)
-              print(f'Updated: {old} -> {new}')
-          if 'function buildGuideDots(text,w,h)' not in s or 'const radius=4.2;' not in s:
-              raise SystemExit('Guide-dot generator verification failed')
+          build_pattern=r'function buildGuideDots\(text,w,h\)\{.*?\n\}'
+          build_replacement="""function buildGuideDots(text,w,h){
+            const chars=[...String(text)].filter(c=>c===' '||guideGlyphPaths(c).length);
+            if(!chars.length)return [];
+            const units=chars.reduce((sum,c,i)=>sum+(c===' '?54:(i===chars.length-1?100:124)),0);
+            const scale=Math.min(h/160,w*.88/units);
+            const total=units*scale,startX=(w-total)/2,baseY=(h-145*scale)/2;
+            const dots=[];let cursor=startX;
+            const ns='http://www.w3.org/2000/svg';
+            const measureSvg=document.createElementNS(ns,'svg');
+            measureSvg.setAttribute('width','1');measureSvg.setAttribute('height','1');
+            measureSvg.style.cssText='position:absolute;width:1px;height:1px;overflow:hidden;visibility:hidden;pointer-events:none';
+            (document.body||document.documentElement).appendChild(measureSvg);
+            try{
+              for(let ci=0;ci<chars.length;ci++){
+                const ch=chars[ci];
+                if(ch===' '){cursor+=54*scale;continue;}
+                for(const stroke of guideGlyphPaths(ch)){
+                  const pts=stroke.map(([x,y])=>[cursor+x*scale,baseY+y*scale]);
+                  if(pts.length<2)continue;
+                  const d=pts.map((pt,i)=>(i?'L':'M')+pt[0]+' '+pt[1]).join(' ');
+                  const path=document.createElementNS(ns,'path');
+                  path.setAttribute('d',d);measureSvg.appendChild(path);
+                  const length=path.getTotalLength();
+                  const count=Math.max(1,Math.floor(length/15));
+                  for(let i=0;i<=count;i++){
+                    const pt=path.getPointAtLength(length*i/count);
+                    dots.push([pt.x,pt.y]);
+                  }
+                  measureSvg.removeChild(path);
+                }
+                cursor+=(ci===chars.length-1?100:124)*scale;
+              }
+            }finally{measureSvg.remove();}
+            return dots;
+          }"""
+          s,n=re.subn(build_pattern,lambda m:build_replacement,s,count=1,flags=re.S)
+          if n!=1: raise SystemExit(f'buildGuideDots replacement count: {n}')
+          setup_start=s.index('function setupCanvas(canvas,getGuideText){')
+          draw_start=s.index('  function drawGuide(){',setup_start)
+          resize_start=s.index('  function resize(){',draw_start)
+          draw_replacement="""  const ns='http://www.w3.org/2000/svg';
+            const guideSvg=document.createElementNS(ns,'svg');
+            guideSvg.setAttribute('aria-hidden','true');
+            guideSvg.style.cssText='position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:0';
+            const host=canvas.parentElement;
+            if(host){
+              if(getComputedStyle(host).position==='static')host.style.position='relative';
+              host.insertBefore(guideSvg,canvas);
+            }
+            canvas.style.position='relative';canvas.style.zIndex='1';canvas.style.background='transparent';
+            function drawGuide(){
+              const r=canvas.getBoundingClientRect(),w=r.width,h=r.height;
+              guideSvg.setAttribute('viewBox','0 0 '+w+' '+h);
+              guideSvg.setAttribute('preserveAspectRatio','none');
+              while(guideSvg.firstChild)guideSvg.removeChild(guideSvg.firstChild);
+              const dots=buildGuideDots(String(getGuideText()||'').trim(),w,h);
+              for(const [x,y] of dots){
+                const circle=document.createElementNS(ns,'circle');
+                circle.setAttribute('cx',x);circle.setAttribute('cy',y);
+                circle.setAttribute('r','4.2');circle.setAttribute('fill','#7faab8');
+                circle.setAttribute('stroke','#ffffff');circle.setAttribute('stroke-width','1.2');
+                circle.setAttribute('opacity','1');guideSvg.appendChild(circle);
+              }
+            }
+"""
+          s=s[:draw_start]+draw_replacement+s[resize_start:]
           p.write_text(s,encoding='utf-8')
-          print('Huruf, angka, dan kata kini memakai jarak 15 dan radius 4.2 seperti Pramenulis.')
+          print('Guide SVG now measures each glyph stroke with getTotalLength/getPointAtLength and renders real SVG circles.')
+          print('Circle style matches Pramenulis: radius 4.2, fill #7faab8, white stroke 1.2.')
           PY
 
       - name: Compress and overlay replacement images
