@@ -553,6 +553,12 @@ jobs:
           #prewritingCanvas{z-index:4!important;background:transparent!important}
           .prewriting-feedback{margin:8px 0 0;color:#45866f;font-size:14px}
           @media(max-height:700px){.prewriting-panel{margin-top:2px;padding:10px}.prewriting-board{height:clamp(190px,32vh,270px)}}
+          /* Enlarge tracing guide dots across letter, number and word lessons to match Pramenulis. */
+          .screen:not(#welcome):not(#menu):not(#prewriting) svg circle{r:4.2px!important;fill:#7faab8!important;stroke:#fff!important;stroke-width:1.4px!important;opacity:1!important}
+          .screen:not(#welcome):not(#menu):not(#prewriting) svg path[stroke-dasharray],
+          .screen:not(#welcome):not(#menu):not(#prewriting) svg path[style*="stroke-dasharray"]{stroke-width:3px!important;stroke-dasharray:0.5 11!important;opacity:1!important}
+          .screen:not(#welcome):not(#menu):not(#prewriting) svg .guide-dot,
+          .screen:not(#welcome):not(#menu):not(#prewriting) svg [class*="dot"]{r:4.2px!important;stroke-width:1.4px!important;opacity:1!important}
           /* Five activity tiles arranged like the five pips on a die. */
           #menu .menu-grid{width:min(96%,510px)!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:repeat(3,min-content)!important;justify-items:center;align-items:center;column-gap:0!important;row-gap:0!important;margin:0 auto!important}
           #menu .menu-grid>.tile{width:100%;grid-column:auto;grid-row:auto;min-height:clamp(118px,17vh,150px);padding:0;margin:0}
