@@ -68,6 +68,27 @@ jobs:
           test -f "BelajarMenulisCeria_Android_Source.zip"
           unzip -o "BelajarMenulisCeria_Android_Source.zip" -d .
 
+      - name: Inspect guide geometry and canvas lifecycle
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('app/src/main/assets/index.html')
+          s=p.read_text(encoding='utf-8')
+          for name,pat in [
+            ('buildGuideDots',r'function buildGuideDots\\(text,w,h\\)\\{'),
+            ('setupCanvas',r'function setupCanvas\\(canvas,getGuideText\\)\\{'),
+            ('guideGlyphPaths',r'function guideGlyphPaths\\(c\\)\\{'),
+          ]:
+            m=re.search(pat,s)
+            print('\\n===== '+name+' at '+str(m.start() if m else -1)+' =====')
+            if m:
+              a=m.start(); print(s[a:a+10000])
+          for token in ['prewritingGuide','getTotalLength','getPointAtLength','prewriting-guide-dot']:
+            print('TOKEN',token,'COUNT',s.count(token))
+          PY
+
       - name: Match lesson guide dots to Pramenulis appearance
         shell: bash
         run: |
