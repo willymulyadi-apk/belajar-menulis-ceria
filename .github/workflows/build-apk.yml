@@ -68,6 +68,23 @@ jobs:
           test -f "BelajarMenulisCeria_Android_Source.zip"
           unzip -o "BelajarMenulisCeria_Android_Source.zip" -d .
 
+      - name: Compare guide-dot generation in original lessons and Pramenulis
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('app/src/main/assets/index.html')
+          s=p.read_text(encoding='utf-8')
+          print('SOURCE HTML:',p,'chars=',len(s))
+          patterns=[r'.{0,180}(?:getPointAtLength|stroke-dasharray|circle|dot|guide).{0,360}']
+          for pat in patterns:
+              matches=list(re.finditer(pat,s,re.I|re.S))
+              print('MATCHES',len(matches))
+              for m in matches[:90]:
+                  print('---',re.sub(r'\\s+',' ',m.group(0))[:650])
+          PY
+
       - name: Compress and overlay replacement images
         shell: bash
         run: |
