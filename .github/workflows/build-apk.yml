@@ -550,6 +550,8 @@ jobs:
           #menu .menu-grid>.tile span{font-size:clamp(18px,4.6vw,25px)!important;line-height:1.08}
           /* The shared training-page rule hid the only back button on Pramenulis; restore it. */
           #prewriting .top>button{display:flex!important;visibility:visible!important;pointer-events:auto!important;position:relative;z-index:20}
+          #prewriting .top{display:flex!important;visibility:visible!important;position:relative!important;z-index:30!important;min-height:48px!important;justify-content:flex-start!important}
+          #prewriting .top>button{visibility:visible!important;opacity:1!important;pointer-events:auto!important;position:relative!important;z-index:31!important}
           #prewriting .prewriting-patterns,#prewriting .prewriting-actions{position:relative;z-index:5}
           #prewriting .prewriting-board{isolation:isolate}
           #prewriting .prewriting-board canvas{z-index:2;display:block;pointer-events:auto}
