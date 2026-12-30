@@ -189,19 +189,6 @@ jobs:
                   print(s[a:b].replace('\\n',' ')[:1000])
           PY
 
-      - name: Inspect checker implementation details
-        shell: bash
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-          s=Path('app/src/main/assets/index.html').read_text(encoding='utf-8')
-          for term in ['function scoreAgainstGuide','function showScore','function checkWriting','function checkWordWriting','function renderItem','function clearBoard','function buildGuideDots','function setupCanvas','checkResult']:
-              print('\\n### '+term)
-              for m in list(re.finditer(re.escape(term),s))[:5]:
-                  print(s[max(0,m.start()-100):min(len(s),m.start()+2400)])
-          PY
-
       - name: Validate original app JavaScript without destructive patching
         shell: bash
         run: |
