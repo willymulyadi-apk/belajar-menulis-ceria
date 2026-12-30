@@ -432,7 +432,7 @@ jobs:
             resize();loadPattern();
           })();
           </script>"""
-          s=s.replace('</body>',prewriting_script+addon+'</body>',1)
+          # Defer script insertion until after the Pramenulis section is added; otherwise the script runs before its DOM exists.
           # Rebuild the activity menu using the uploaded illustrated assets.
           menu_start=s.find('<section id="menu"')
           if menu_start<0: raise SystemExit('Menu section tidak ditemukan')
@@ -486,7 +486,7 @@ jobs:
               <p class="prewriting-feedback" id="prewritingFeedback">Ayo ikuti garis putus-putusnya!</p>
             </div>
           </section>"""
-          s=s.replace('</body>',prewriting_section+'</body>',1)
+          s=s.replace('</body>',prewriting_section+prewriting_script+addon+'</body>',1)
           # Add the stylus instruction to every activity screen, excluding Home and Menu Belajar.
           tip='<p class="lesson-stylus-tip">Gunakan stylus (pena sentuh) untuk menulis di layar HP agar lebih nyaman dan rapi.</p>'
           section_pattern=re.compile(r'(<section\b[^>]*>)(.*?)(</section>)',re.S|re.I)
