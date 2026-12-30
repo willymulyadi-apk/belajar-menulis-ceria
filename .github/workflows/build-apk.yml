@@ -578,7 +578,17 @@ jobs:
             #menu .menu-grid>.tile img{width:clamp(108px,26vw,136px)!important;height:clamp(108px,26vw,136px)!important}
           }
           @media(max-width:390px){#menu .menu-grid>.tile span{font-size:clamp(16px,4.3vw,21px)!important}}
-          </style>"""
+          
+          /* Final Pramenulis visibility and touch-layer overrides. */
+          #prewriting .top{display:flex!important;visibility:visible!important;opacity:1!important;position:relative!important;z-index:200!important;width:100%!important;justify-content:flex-start!important;min-height:54px!important}
+          #prewriting .top .prewriting-home{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;position:relative!important;z-index:201!important;min-height:44px!important;padding:8px 14px!important;background:#e8f7fb!important;color:#28405d!important;border-radius:14px!important;box-shadow:0 4px 0 #b4d5df!important;font-size:15px!important;font-weight:700!important}
+          #prewriting .prewriting-board{isolation:isolate!important}
+          #prewriting #prewritingGuide{z-index:8!important;display:block!important;visibility:visible!important;opacity:1!important;pointer-events:none!important}
+          #prewriting #prewritingGuide .prewriting-guide-dot{fill:#e95f91!important;stroke:#fff!important;stroke-width:2.2!important;opacity:1!important}
+          #prewriting #prewritingCanvas{z-index:9!important;display:block!important;visibility:visible!important;opacity:1!important;background:transparent!important;pointer-events:auto!important;touch-action:none!important}
+          #prewriting .prewriting-actions{position:relative!important;z-index:20!important}
+          #prewriting #prewritingCheck{display:inline-flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+</style>"""
           if '</head>' not in s: raise SystemExit('Head penutup tidak ditemukan saat memasang CSS menu')
           s=s.replace('</head>',css_menu+'</head>',1)
           p.write_text(s,encoding='utf-8')
