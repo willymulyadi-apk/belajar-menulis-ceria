@@ -578,7 +578,7 @@ jobs:
             #menu .menu-grid>.tile img{width:clamp(108px,26vw,136px)!important;height:clamp(108px,26vw,136px)!important}
           }
           @media(max-width:390px){#menu .menu-grid>.tile span{font-size:clamp(16px,4.3vw,21px)!important}}
-</style>"""
+          </style>"""
           if '</head>' not in s: raise SystemExit('Head penutup tidak ditemukan saat memasang CSS menu')
           s=s.replace('</head>',css_menu+'</head>',1)
           p.write_text(s,encoding='utf-8')
