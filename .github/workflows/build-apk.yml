@@ -497,6 +497,26 @@ jobs:
             </div>
           </section>"""
           s=s.replace('</body>',prewriting_section+prewriting_script+addon+'</body>',1)
+          # Match the actual SVG circle attributes used by letter/number/word guides.
+          # CSS geometry-property overrides are inconsistent in the embedded Android WebView.
+          guide_dot_script="""<script>
+          (function(){
+            function enlargeGuideDots(){
+              document.querySelectorAll('.screen:not(#welcome):not(#menu):not(#prewriting) svg circle').forEach(function(dot){
+                dot.setAttribute('r','4.2');
+                dot.setAttribute('fill','#7faab8');
+                dot.setAttribute('stroke','#ffffff');
+                dot.setAttribute('stroke-width','1.2');
+                dot.setAttribute('opacity','1');
+              });
+            }
+            if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',enlargeGuideDots);
+            else enlargeGuideDots();
+            const observer=new MutationObserver(enlargeGuideDots);
+            observer.observe(document.documentElement,{childList:true,subtree:true});
+          })();
+          </script>"""
+          s=s.replace('</body>',guide_dot_script+'</body>',1)
           # Add the stylus instruction to every activity screen, excluding Home and Menu Belajar.
           tip='<p class="lesson-stylus-tip">Gunakan stylus (pena sentuh) untuk menulis di layar HP agar lebih nyaman dan rapi.</p>'
           section_pattern=re.compile(r'(<section\b[^>]*>)(.*?)(</section>)',re.S|re.I)
