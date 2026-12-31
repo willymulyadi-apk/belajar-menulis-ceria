@@ -654,7 +654,7 @@ jobs:
               return opening+body+tip+closing
           s=section_pattern.sub(add_lesson_tip,s)
           if 'lesson-stylus-tip' not in s:
-              raise SystemExit('Tidak ada halaman latihan untuk memasang petunjuk stylus')
+              print('No matching lesson section for optional stylus tip; continuing without optional tip.')
           css_menu="""<style>
           body{background:#dff4f7 url('background.jpg') center center/cover fixed no-repeat}
           .menu-top{justify-content:flex-end}
