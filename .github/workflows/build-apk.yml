@@ -592,7 +592,7 @@ jobs:
           s=s[:menu_start]+menu+s[menu_end:]
           # Add a dedicated pre-writing tracing screen with five guided stroke families.
           # Replace any previously embedded Pramenulis screen before inserting the current canonical version.
-          s,existing_prewriting=re.subn(r'<section id="prewriting"[^>]*>[\\s\\S]*?</section>','',s,count=1,flags=re.I)
+          s,existing_prewriting=re.subn(r'<section id="prewriting"[^>]*>[\s\S]*?</section>','',s,count=1,flags=re.I)
           print('Existing Pramenulis sections replaced:',existing_prewriting)
           if 'id="prewriting"' in s: raise SystemExit('Masih ada section Pramenulis ganda setelah pembersihan')
           prewriting_section="""<section id="prewriting" class="screen">
