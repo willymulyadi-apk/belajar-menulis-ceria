@@ -56,7 +56,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p "$RUNNER_TEMP/bmc-replacement-images"
-          for f in background.jpg angka.png ayo_mulai.png home.png huruf_besar.png huruf_kecil.png keluar.png menulis.png suara.png icon_apk.png; do
+          for f in background.jpg angka.png ayo_mulai.png home.png home_image.png huruf_besar.png huruf_kecil.png keluar.png menulis.png suara.png icon_apk.png; do
             test -s "app/src/main/assets/$f" || { echo "Aset pengganti tidak ditemukan: $f"; exit 1; }
             cp "app/src/main/assets/$f" "$RUNNER_TEMP/bmc-replacement-images/$f"
           done
@@ -196,7 +196,7 @@ jobs:
           import os
           staged=Path(os.environ['RUNNER_TEMP'])/'bmc-replacement-images'
           target=Path('app/src/main/assets')
-          for name in ['angka.png','ayo_mulai.png','home.png','huruf_besar.png','huruf_kecil.png','keluar.png','menulis.png','suara.png','background.jpg','icon_apk.png']:
+          for name in ['angka.png','ayo_mulai.png','home.png','home_image.png','huruf_besar.png','huruf_kecil.png','keluar.png','menulis.png','suara.png','background.jpg','icon_apk.png']:
               src=staged/name
               if not src.is_file() or src.stat().st_size==0:
                   raise SystemExit(f'File pengganti hilang: {name}')
@@ -351,7 +351,7 @@ jobs:
               <button class="music-mini music-image-btn" id="musicButton" aria-label="Matikan musik" title="Musik ON" onclick="toggleMusic()"><img src="suara.png" alt="Musik"></button>
             </div></div>
             <div class="home-image-wrap">
-              <img class="mascot" id="homeMascot" src="children-writing.png" alt="Gambar utama Belajar Menulis Ceria">
+              <img class="mascot" id="homeMascot" src="home_image.png" alt="Gambar utama Belajar Menulis Ceria">
               <button class="small home-image-edit" type="button" aria-label="Ganti gambar" title="Ganti gambar" onclick="document.getElementById('homeImageInput').click()">✎</button>
             </div>
             <input id="homeImageInput" type="file" accept="image/png,image/jpeg,image/webp" hidden onchange="handleHomeImageUpload(event)">
@@ -662,7 +662,7 @@ jobs:
           .menu-top .home-icon img{width:34px;height:34px;object-fit:contain}
           #menu>h1{margin:20px 0 10px}
           #menu{justify-content:flex-start!important;align-content:flex-start!important}
-          #menu .menu-heading{width:100%;display:flex;flex:0 0 auto;justify-content:center;align-items:center;margin:clamp(12px,2vh,20px) auto -42px}
+          #menu .menu-heading{width:100%;display:flex;flex:0 0 auto;justify-content:center;align-items:center;margin:clamp(8px,1vh,14px) auto -150px}
           #menu .menu-heading img{display:block;width:clamp(300px,68vw,365px);height:auto;max-height:126px;object-fit:contain}
           #menu .menu-grid{display:grid;flex:0 0 auto;align-content:start;grid-auto-rows:min-content;margin:0 auto;row-gap:0!important;column-gap:0!important;max-width:480px}
           #menu .tile{min-height:clamp(112px,16vh,138px);padding:0 1px;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;text-shadow:none!important}
@@ -719,7 +719,7 @@ jobs:
           #prewriting .prewriting-board canvas{z-index:2;display:block;pointer-events:auto}
           #prewriting .prewriting-guide{z-index:1;pointer-events:none}
           @media(max-height:700px){
-            #menu .menu-heading{margin-top:8px;margin-bottom:-38px}
+            #menu .menu-heading{margin-top:6px;margin-bottom:-140px}
             #menu .menu-heading img{max-height:108px}
             #menu .menu-grid{grid-template-rows:repeat(3,min-content)!important}
             #menu .menu-grid>.tile{min-height:clamp(105px,14vh,126px)}
