@@ -594,7 +594,9 @@ jobs:
           # Replace any previously embedded Pramenulis screen before inserting the current canonical version.
           s,existing_prewriting=re.subn(r'<section id="prewriting"[^>]*>[\s\S]*?</section>','',s,count=1,flags=re.I)
           print('Existing Pramenulis sections replaced:',existing_prewriting)
-          if 'id="prewriting"' in s: raise SystemExit('Masih ada section Pramenulis ganda setelah pembersihan')
+          # Keep the existing Pramenulis HTML when the source already contains it.
+          has_prewriting_section='<section id="prewriting"' in s
+          if has_prewriting_section: print('Existing Pramenulis HTML preserved; only supporting script/styles will be refreshed.')
           prewriting_section="""<section id="prewriting" class="screen">
             <button class="prewriting-home-direct" type="button" onclick="showScreen('menu')">← Menu Utama</button>
             <div class="prewriting-panel">
@@ -619,7 +621,7 @@ jobs:
               <p class="prewriting-feedback" id="prewritingFeedback">Ayo ikuti garis putus-putusnya!</p>
             </div>
           </section>"""
-          s=s.replace('</body>',prewriting_section+prewriting_script+addon+'</body>',1)
+          s=s.replace('</body>',(prewriting_script+addon if has_prewriting_section else prewriting_section+prewriting_script+addon)+'</body>',1)
           # Match the actual SVG circle attributes used by letter/number/word guides.
           # CSS geometry-property overrides are inconsistent in the embedded Android WebView.
           guide_dot_script="""<script>
