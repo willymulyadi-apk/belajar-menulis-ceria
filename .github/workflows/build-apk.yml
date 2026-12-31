@@ -568,7 +568,7 @@ jobs:
           menu_end += len('</section>')
           menu=s[menu_start:menu_end]
           # Remove the legacy Menulis Kata tile from the original Android HTML as well.
-          menu,removed_words=re.subn(r'\s*<(button|div|a)\b[^>]*>[\s\S]*?Menulis Kata[\s\S]*?</\1>','',menu,count=1,flags=re.I)
+          menu,removed_words=re.subn(r'\s*<button\b(?=[^>]*\bclass="[^"]*\btile\b)[^>]*>[^<]*(?:<[^>]+>[^<]*)*Menulis Kata(?:[^<]*<[^>]+>)*[^<]*</button>','',menu,count=1,flags=re.I)
           print('Legacy Menulis Kata elements removed:',removed_words)
           old_top='<div class="top"><span>🌟 Menu Belajar</span><button class="home-icon" onclick="showScreen(\'welcome\')">⌂ Home</button></div>'
           new_top='<div class="top menu-top"><button class="home-icon" onclick="showScreen(\'welcome\')" aria-label="Kembali ke Home"><img src="home.png" alt="">Home</button></div>'
