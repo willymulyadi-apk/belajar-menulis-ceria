@@ -577,7 +577,6 @@ jobs:
             ('<button class="tile blue" onclick="openLesson(\'uppercase\')"><span>🔠</span>Huruf Besar</button>','<button class="tile blue" onclick="openLesson(\'uppercase\')"><img src="huruf_besar.png" alt=""><span>Huruf Besar</span></button>'),
             ('<button class="tile pink" onclick="openLesson(\'lowercase\')"><span>🔡</span>Huruf Kecil</button>','<button class="tile pink" onclick="openLesson(\'lowercase\')"><img src="huruf_kecil.png" alt=""><span>Huruf Kecil</span></button>'),
             ('<button class="tile green" onclick="openLesson(\'numbers\')"><span>🔢</span>Angka</button>','<button class="tile green" onclick="openLesson(\'numbers\')"><img src="angka.png" alt=""><span>Angka</span></button>'),
-            ('<button class="tile purple" onclick="showScreen(\'words\')"><span>✍️</span>Menulis Kata</button>','<button class="tile purple" onclick="showScreen(\'words\')"><img src="menulis.png" alt=""><span>Menulis Kata</span></button>')
           ]
           for old,new in replacements:
               if menu.count(old)!=1: raise SystemExit('Tombol menu tidak cocok: '+old[:70])
@@ -697,16 +696,11 @@ jobs:
           .screen:not(#welcome):not(#menu):not(#prewriting) svg path[style*="stroke-dasharray"]{stroke-width:3px!important;stroke-dasharray:0.5 11!important;opacity:1!important}
           .screen:not(#welcome):not(#menu):not(#prewriting) svg .guide-dot,
           .screen:not(#welcome):not(#menu):not(#prewriting) svg [class*="dot"]{r:4.2px!important;stroke-width:1.4px!important;opacity:1!important}
-          /* Five activity tiles arranged like the five pips on a die. */
-          #menu .menu-grid{width:min(96%,510px)!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:repeat(3,min-content)!important;justify-items:center;align-items:center;column-gap:0!important;row-gap:0!important;margin:0 auto!important}
-          #menu .menu-grid>.tile{width:100%;grid-column:auto;grid-row:auto;min-height:clamp(118px,17vh,150px);padding:0;margin:0}
-          #menu .menu-grid>.tile:nth-child(1){grid-column:1;grid-row:1}
-          #menu .menu-grid>.tile:nth-child(2){grid-column:3;grid-row:1}
-          #menu .menu-grid>.tile:nth-child(3){grid-column:1;grid-row:3}
-          #menu .menu-grid>.tile:nth-child(4){grid-column:3;grid-row:3}
-          #menu .menu-grid>.tile:nth-child(5){grid-column:2;grid-row:2}
-          #menu .menu-grid>.tile img{width:clamp(120px,30vw,158px)!important;height:clamp(120px,30vw,158px)!important}
-          #menu .menu-grid>.tile span{font-size:clamp(18px,4.6vw,25px)!important;line-height:1.08}
+          /* Four activity tiles: balanced 2x2 layout, centered on the screen. */
+          #menu .menu-grid{width:min(94%,520px)!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:repeat(2,min-content)!important;justify-items:center;align-items:center;column-gap:clamp(14px,4vw,28px)!important;row-gap:clamp(8px,1.8vh,18px)!important;margin:0 auto!important}
+          #menu .menu-grid>.tile{width:100%;grid-column:auto!important;grid-row:auto!important;min-height:clamp(138px,19vh,172px);padding:0;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+          #menu .menu-grid>.tile img{width:clamp(116px,29vw,154px)!important;height:clamp(116px,29vw,154px)!important;object-fit:contain}
+          #menu .menu-grid>.tile span{font-size:clamp(17px,4.4vw,24px)!important;line-height:1.08;text-align:center}
           /* The shared training-page rule hid the only back button on Pramenulis; restore it. */
           #prewriting .top{display:flex!important;visibility:visible!important;position:relative!important;z-index:100!important;width:100%!important;min-height:48px!important;padding:6px 10px!important}
           #prewriting .top>button,#prewriting .prewriting-home{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;position:relative!important;z-index:101!important;align-items:center!important;justify-content:center!important;min-height:44px!important;padding:8px 14px!important;background:#e8f7fb!important;color:#28405d!important;border-radius:14px!important;box-shadow:0 4px 0 #b4d5df!important}
