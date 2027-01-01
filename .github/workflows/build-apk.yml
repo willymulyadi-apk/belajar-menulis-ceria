@@ -78,7 +78,26 @@ jobs:
           a=s.index('function buildGuideDots(text,w,h){')
           b=s.index('function setupCanvas(canvas,getGuideText){',a)
           c=s.index("window.addEventListener('load',()=>{boardApi=setupCanvas",b)
-          build="""function buildGuideDots(text,w,h){
+          glyph_override="""// Explicit guide paths for glyphs that are missing or malformed in the legacy font map.
+          const originalGuideGlyphPaths=guideGlyphPaths;
+          guideGlyphPaths=function(ch){
+            if(ch==='I')return [
+              [[50,4],[50,96]]
+            ];
+            if(ch==='i')return [
+              [[50,4],[62,7],[66,17],[62,27],[50,30],[38,27],[34,17],[38,7],[50,4]],
+              [[50,43],[50,96]]
+            ];
+            if(ch==='l')return [
+              [[50,4],[50,96]]
+            ];
+            if(ch==='u')return [
+              [[16,8],[16,24],[16,42],[16,60],[18,75],[25,87],[37,94],[50,96],[63,94],[75,87],[82,75],[84,60],[84,42],[84,24],[84,8]]
+            ];
+            return originalGuideGlyphPaths(ch);
+          };
+          """
+                    build="""function buildGuideDots(text,w,h){
             const chars=[...String(text)].filter(c=>c===' '||guideGlyphPaths(c).length);
             if(!chars.length||w<=0||h<=0)return [];
             const strokes=[];
@@ -181,7 +200,7 @@ jobs:
             return{clear,resize,inkCanvas};
           }
           """
-          s=s[:a]+build+setup+s[c:]
+          s=s[:a]+glyph_override+build+setup+s[c:]
           p.write_text(s,encoding='utf-8')
           print('Huruf, angka, dan kata sekarang memakai SVG path sampling getTotalLength/getPointAtLength serta SVG circle Pramenulis; koordinat glyph dan layout asli dipertahankan.')
           PY
@@ -689,7 +708,7 @@ jobs:
           .prewriting-board{position:relative;width:100%;height:clamp(230px,38vh,360px);border:4px dashed #a8cbd5;border-radius:22px;background:#fff;overflow:hidden;touch-action:none}
           .prewriting-guide,.prewriting-board canvas{position:absolute;inset:0;width:100%;height:100%}
           .prewriting-guide{pointer-events:none}
-          .prewriting-guide path{fill:none;stroke:#9cb5bf;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 12;opacity:.28}
+          .prewriting-guide path{fill:none;stroke:#ff7195;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 10;opacity:.9}
           .prewriting-guide .prewriting-guide-dot{fill:#8faab5;stroke:#fff;stroke-width:1.2;opacity:.95}
           .prewriting-board canvas{touch-action:none}
           .prewriting-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:12px auto 4px}
