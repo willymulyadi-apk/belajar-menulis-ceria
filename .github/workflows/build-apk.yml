@@ -93,7 +93,7 @@ jobs:
             // Lowercase u: downstroke, rounded bottom, then a right downstroke
             // that extends below the curve as a short finishing leg.
             if(ch==='u')return [
-              [[24,24],[24,58],[26,70],[33,80],[43,86],[54,88],[64,85],[72,78],[76,68],[76,54],[76,94]]
+              [[24,24],[24,58],[26,70],[33,80],[43,86],[54,88],[64,85],[72,78],[76,68],[76,54],[76,76]]
             ];
             return originalGuideGlyphPaths(ch);
           };
