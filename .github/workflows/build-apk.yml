@@ -90,6 +90,12 @@ jobs:
               [[50,12],[50.5,12]],
               [[50,38],[50,92]]
             ];
+            // Lowercase a: add one guide point on the upper-right curve
+            // and stop the right stem at the bottom of the bowl (remove two extra dots).
+            if(ch==='a')return [
+              [[50,8],[62,10],[72,17],[79,27],[83,36],[83,45],[80,57],[73,69],[63,79],[50,86],[37,82],[27,74],[21,63],[17,50],[18,37],[23,25],[32,16],[42,10],[50,8]],
+              [[76,8],[76,86]]
+            ];
             // Lowercase u: downstroke, rounded bottom, then a right downstroke
             // that extends below the curve as a short finishing leg.
             if(ch==='u')return [
