@@ -81,19 +81,19 @@ jobs:
           glyph_override="""// Explicit guide paths for glyphs that are missing or malformed in the legacy font map.
           const originalGuideGlyphPaths=guideGlyphPaths;
           guideGlyphPaths=function(ch){
-            if(ch==='I')return [
-              [[20,8],[80,8]],[[50,8],[50,92]],[[20,92],[80,92]]
+            // Capital I and lowercase l are each a single straight stroke.
+            if(ch==='I'||ch==='l')return [
+              [[50,8],[50,92]]
             ];
+            // Lowercase i: one tiny dot above a separate straight stem.
             if(ch==='i')return [
-              [[50,12],[50,12]],
+              [[50,12],[50.5,12]],
               [[50,38],[50,92]]
             ];
-            if(ch==='l')return [
-              [[50,8],[50,88],[44,94],[32,94]]
-            ];
+            // Lowercase u: downstroke, rounded bottom, then a right downstroke
+            // that extends below the curve as a short finishing leg.
             if(ch==='u')return [
-              [[24,30],[24,66],[27,80],[36,90],[50,94],[64,90],[73,80],[76,66],[76,30]],
-              [[24,30],[18,30]],[[76,30],[82,30]]
+              [[24,24],[24,60],[26,72],[34,82],[46,87],[58,87],[68,82],[76,72],[76,60],[76,98]]
             ];
             return originalGuideGlyphPaths(ch);
           };
