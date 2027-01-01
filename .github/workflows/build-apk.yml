@@ -134,14 +134,17 @@ jobs:
             measure.style.cssText='position:absolute;left:-10000px;top:-10000px;visibility:hidden;overflow:hidden';
             document.body.appendChild(measure);
             try{
-              for(const stroke of strokes){
+              for(let strokeIndex=0;strokeIndex<strokes.length;strokeIndex++){
+                const stroke=strokes[strokeIndex];
                 const pts=stroke.map(([x,y])=>[offsetX+x*scale,offsetY+y*scale]);
                 const path=document.createElementNS(ns,'path');
                 path.setAttribute('d',pts.map((p,i)=>(i?'L':'M')+p[0]+' '+p[1]).join(' '));
                 measure.appendChild(path);
                 const length=path.getTotalLength(),spacing=15;
                 const count=Math.max(1,Math.floor(length/spacing));
-                for(let i=0;i<=count;i++){
+                // Lowercase a: skip the extra top endpoint dot on its right stem.
+                const firstSample=(String(text).trim()==='a' && strokeIndex===1)?1:0;
+                for(let i=firstSample;i<=count;i++){
                   const p=path.getPointAtLength(length*i/count);
                   if(dots.every(q=>Math.hypot(q[0]-p.x,q[1]-p.y)>=13.5))dots.push([p.x,p.y]);
                 }
