@@ -94,7 +94,7 @@ jobs:
             // so there is no extra dot above the upper-right join.
             if(ch==='a')return [
               [[50,8],[62,10],[72,17],[79,27],[83,36],[83,45],[80,57],[73,69],[63,79],[50,86],[37,82],[27,74],[21,63],[17,50],[18,37],[23,25],[32,16],[42,10],[50,8]],
-              [[76,20],[76,86]]
+              [[83,45],[83,86]]
             ];
             // Uppercase W: all three upper peaks/endpoints share the same height.
             if(ch==='W')return [
