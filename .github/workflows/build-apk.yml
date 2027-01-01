@@ -97,7 +97,7 @@ jobs:
             return originalGuideGlyphPaths(ch);
           };
           """
-                    build="""function buildGuideDots(text,w,h){
+          build="""function buildGuideDots(text,w,h){
             const chars=[...String(text)].filter(c=>c===' '||guideGlyphPaths(c).length);
             if(!chars.length||w<=0||h<=0)return [];
             const strokes=[];
