@@ -93,7 +93,7 @@ jobs:
             // Lowercase u: downstroke, rounded bottom, then a right downstroke
             // that extends below the curve as a short finishing leg.
             if(ch==='u')return [
-              [[24,24],[24,60],[26,72],[34,82],[46,87],[58,87],[68,82],[76,72],[76,60],[76,98]]
+              [[24,24],[24,58],[26,70],[33,80],[43,86],[54,88],[64,85],[72,78],[76,68],[76,54],[76,94]]
             ];
             return originalGuideGlyphPaths(ch);
           };
@@ -115,11 +115,12 @@ jobs:
               cursor+=(ci===chars.length-1?100:124);
             }
             const bw=maxX-minX,bh=maxY-minY;
-            if(!strokes.length||bw<=0||bh<=0)return [];
-            // Fit the real glyph-path bounds inside the usable writing board,
-            // preserving aspect ratio and centering the complete word/character.
-            const scale=Math.min((w*.88)/bw,(h*.80)/bh);
-            const offsetX=(w-bw*scale)/2-minX*scale;
+            if(!strokes.length||bh<=0||bw<0)return [];
+            // A single-stroke I/l has zero width: scale by height and center
+            // its x-coordinate explicitly instead of discarding the glyph.
+            const isVertical=bw<0.01;
+            const scale=isVertical?(h*.80)/bh:Math.min((w*.88)/bw,(h*.80)/bh);
+            const offsetX=isVertical?(w/2-minX*scale):(w-bw*scale)/2-minX*scale;
             const offsetY=(h-bh*scale)/2-minY*scale;
             const dots=[],ns='http://www.w3.org/2000/svg';
             const measure=document.createElementNS(ns,'svg');
